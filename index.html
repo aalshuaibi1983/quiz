@@ -346,7 +346,8 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
   background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 92%,#fff),var(--pc) 55%,color-mix(in srgb,var(--pc) 70%,#000));border:0 solid rgba(255,255,255,.95);transition:transform .2s,filter .2s;cursor:default}
 .fcell.er{border-right-width:3px}.fcell.el{border-left-width:3px}.fcell.et{border-top-width:3px}.fcell.eb{border-bottom-width:3px}
 .fcell .fn{font-weight:900;font-size:clamp(.8rem,1.8vw,1.15rem);text-shadow:0 2px 6px rgba(0,0,0,.5);text-align:center;line-height:1.2}
-.fcell .fc{font-size:clamp(.65rem,1.4vw,.85rem);font-weight:700;background:rgba(0,0,0,.28);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.fcell .fc{font-size:clamp(.6rem,1.3vw,.85rem);font-weight:700;background:rgba(0,0,0,.28);padding:2px 8px;border-radius:999px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.fcell .fn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fcell.hi{filter:brightness(1.25);z-index:1;box-shadow:inset 0 0 0 4px #fff}
 .fcell.spin{filter:brightness(1.6);box-shadow:inset 0 0 0 5px #fff;z-index:2}
 .fcell.target{cursor:pointer;animation:tgt 1s ease-in-out infinite;z-index:1}
@@ -372,6 +373,27 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .floor-rank small{color:var(--muted)}
 .floor-rank .st{margin-inline-start:auto;color:var(--muted);font-weight:700;font-size:.9rem}
 @media (max-width:820px){.fcell{min-height:64px;padding:4px}.duel .clocks{gap:6px}.clock{padding:10px 8px}.vsx{font-size:1.3rem}}
+.floor-players{margin-bottom:18px}
+.teams.floor-mode .members,.teams.floor-mode .addmem,.teams.floor-mode .count{display:none}
+.fp-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.fp-head .lbl{margin:0}
+.fp-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fp-row{display:flex;gap:8px;align-items:center;padding:6px;border-radius:14px;background:rgba(255,255,255,.04);border-inline-start:5px solid var(--pc)}
+.fp-row .num{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 35%,transparent);font-weight:800;flex:none}
+.fp-row .field{padding:9px 10px;font-size:.95rem;min-width:0}
+.fp-row .fp-name{flex:1.1}
+.fp-row .fp-cat{flex:1;cursor:pointer;color-scheme:dark}
+.fp-row .fp-cat option{background:#08275a;color:#fff}
+.fp-team{padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:700;font-size:.82rem;white-space:nowrap;flex:none}
+.fp-row .x{width:32px;height:32px;border-radius:10px;background:rgba(255,77,109,.15);color:#ff9fb2;flex:none}
+.fp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.fp-actions .addmem{flex:1;margin:0;min-width:150px}
+.lb{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.lb-mid{display:flex;flex-direction:column;align-items:center;padding:4px 14px}
+.lb-mid b{font-family:'Lalezar';font-size:1.8rem;line-height:1}.lb-mid small{color:var(--muted)}
+.lbp{padding:8px 14px;border-radius:999px;background:color-mix(in srgb,var(--pc) 30%,rgba(255,255,255,.04));border:1.5px solid var(--pc);font-weight:800}
+.lbp b{font-family:'Lalezar';font-weight:400;font-size:1.15rem;margin-inline-start:4px}
+@media (max-width:820px){.fp-list{grid-template-columns:1fr}.fp-row{flex-wrap:wrap}.fp-row .fp-name{flex-basis:calc(100% - 80px)}}
 @media print{body *{display:none!important}body::after{content:"الطباعة غير مسموحة";display:block!important}}
 @media (max-width:820px){
   .teams{grid-template-columns:1fr}.vs{text-align:center;font-size:1.8rem}
@@ -432,7 +454,8 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
       <button class="mode" data-mode="board"><div class="ico">🎯</div><div><b>لوحة التحدي</b><span>كل فريق يختار الفئة وقيمة السؤال من اللوحة</span></div></button>
       <button class="mode" data-mode="floor"><div class="ico">🟦</div><div><b>حرب المربعات</b><span>لكل لاعب مربع وفئة، ومبارزات بساعتين — الفائز يستولي على أرض الخاسر</span></div></button>
     </div>
-    <div class="teams">
+    <div class="card floor-players hidden" id="floorPlayers"></div>
+    <div class="teams" id="teamsBox">
       <div class="card team" id="teamA"></div>
       <div class="vs">VS</div>
       <div class="card team" id="teamB"></div>
@@ -735,7 +758,7 @@ function showRules(){
   <section><h4>🕹️ أوضاع اللعب</h4><ul>
     <li><b>⚡ الجولات السريعة:</b> الأسئلة تُطرح على الفريقين بالتناوب، سؤال لكل فريق.</li>
     <li><b>🔔 جرس السرعة:</b> يظهر السؤال للفريقين معًا والإجابات مخفية. <b>أول فريق يضغط الجرس</b> تظهر له الإجابات ويجيب. الإجابة الصحيحة تمنح النقاط كاملة، و<b>الخاطئة تخصم نصف نقاط السؤال</b> وتنتقل الفرصة تلقائيًا للفريق الآخر بالنقاط كاملة. إذا لم يضغط أحد خلال الوقت تُكشف الإجابة.</li>
-    <li><b>🟦 حرب المربعات:</b> لكل لاعب مربع على الأرضية ومعه فئة. يُختار متحدٍّ عشوائيًا فيتحدى صاحب مربع <b>مجاور</b> في <b>فئة ذلك المربع</b>. في المبارزة لكل لاعب رصيد وقت (مثل ساعة الشطرنج): تظهر الأسئلة تباعًا، ومن يجيب صحيحًا ينتقل الدور والوقت لمنافسه، والإجابة الخاطئة تُبقي الدور عنده حتى يصيب، ويمكنه <b>التمرير مقابل 3 ثوانٍ</b>. <b>من ينفد وقته يخسر</b> ويستولي الفائز على كل مربعاته. يستمر اللعب حتى يبقى بطل واحد يملك الأرضية، ويفوز الفريق صاحب أكثر مربعات. (الأزرار 1–4 للإجابة، والمسافة للتمرير)</li>
+    <li><b>🟦 حرب المربعات:</b> أضف حتى <b>30 متسابقًا</b>، ولكل متسابق مربع على الأرضية و<b>فئة يختارها بنفسه</b> (أو عشوائية). يمكن اللعب فرديًا (كل متسابق لنفسه) أو كفريقين. يُختار متحدٍّ عشوائيًا فيتحدى صاحب مربع <b>مجاور</b> في <b>فئة ذلك المربع</b>. في المبارزة لكل لاعب رصيد وقت (مثل ساعة الشطرنج): تظهر الأسئلة تباعًا، ومن يجيب صحيحًا ينتقل الدور والوقت لمنافسه، والإجابة الخاطئة تُبقي الدور عنده حتى يصيب، ويمكنه <b>التمرير مقابل 3 ثوانٍ</b>. <b>من ينفد وقته يخسر</b> ويستولي الفائز على كل مربعاته. يستمر اللعب حتى يبقى بطل واحد يملك الأرضية، ويفوز الفريق صاحب أكثر مربعات. (الأزرار 1–4 للإجابة، والمسافة للتمرير)</li>
     <li><b>🎯 لوحة التحدي:</b> الفريق صاحب الدور يختار من اللوحة <b>الفئة وقيمة السؤال</b> (100 أو 200 أو 300)، وكلما ارتفعت القيمة زادت الصعوبة. تنتهي اللعبة عند استخدام كل خانات اللوحة.</li></ul></section>
   <section><h4>🎤 من يجيب؟</h4><ul>
     <li>يظهر في أعلى السؤال <b>اسم الفريق واسم العضو</b> صاحب الدور، ويتناوب أعضاء الفريق على الإجابة بالترتيب.</li>
@@ -779,7 +802,7 @@ function showRules(){
 }
 $('#btnRules').onclick=showRules;$('#rulesBtn').onclick=showRules;
 /* ========= الإعداد ========= */
-const DEF={floorTime:45,mode:'classic',perTeam:10,boardRows:1,timer:30,types:'all',diff:0,steal:true,images:true,golden:true,final:true,cats:Object.keys(CATS),
+const DEF={floorTime:45,floorTeams:false,floorPlayers:[{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1},{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1}],mode:'classic',perTeam:10,boardRows:1,timer:30,types:'all',diff:0,steal:true,images:true,golden:true,final:true,cats:Object.keys(CATS),
   teams:[{name:'الصقور',color:COLORS[0],icon:'🦅',members:['','']},{name:'الأسود',color:COLORS[1],icon:'🦁',members:['','']}]};
 let S=Object.assign(structuredClone(DEF),store.get('setup',{}));
 if(S.cats.some(c=>c==='gulf'||c==='syria')&&!S.cats.includes('series'))S.cats.push('series');
@@ -795,6 +818,7 @@ function initSetup(){
   $('#vol').value=volume;$('#vol').oninput=e=>setVolume(+e.target.value);$('#vol').onchange=()=>SFX.ok();
   if(S.mode==='board'&&S.cats.length>6)S.cats=S.cats.slice(0,6);
   renderTeam(0);renderTeam(1);
+  const isF=S.mode==='floor';$('#teamsBox').classList.toggle('hidden',isF&&!S.floorTeams);$('#teamsBox').classList.toggle('floor-mode',isF);$('#floorPlayers').classList.toggle('hidden',!isF);if(isF)renderFloorPlayers();
   const counts={};BANK.forEach(q=>counts[q.c]=(counts[q.c]||0)+1);
   $('#cats').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip ${S.cats.includes(k)?'on':''}" data-c="${k}" style="--cc:${v.c}">${v.e} ${v.n} <i>${counts[k]||0}</i></button>`).join('');
   $$('#cats .chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(S.cats.includes(c)){if(S.cats.length>1)S.cats=S.cats.filter(x=>x!==c)}else{if(S.mode==='board'&&S.cats.length>=6){toast('لوحة التحدي تتسع لـ 6 فئات كحد أقصى');return}S.cats.push(c)}save();SFX.click();initSetup()});
@@ -806,6 +830,26 @@ function initSetup(){
   const used=new Set(store.get('used',[]));
   $('#poolInfo').textContent=`الأسئلة المتاحة بهذه الإعدادات: ${pool.length} سؤالًا — لم يُطرح منها بعد: ${pool.filter(q=>!used.has(q.id)).length}`;
   $('#startBtn').onclick=startGame;
+}
+
+function renderFloorPlayers(){
+  const box=$('#floorPlayers'),L=S.floorPlayers,MAX=30;
+  const catOpts=sel=>`<option value="auto" ${sel==='auto'?'selected':''}>🎲 فئة عشوائية</option>`+Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${sel===k?'selected':''}>${v.e} ${v.n}</option>`).join('');
+  box.innerHTML=`<div class="fp-head"><div class="lbl">👥 متسابقو حرب المربعات <small>(${L.length} / ${MAX}) — لكل متسابق مربع وفئة يختارها</small></div>
+    <div class="toggle" style="border:0;padding:0"><span>لعب كفريقين</span><button class="switch" data-k="floorTeams" id="fpTeams"></button></div></div>
+    <div class="fp-list">${L.map((p,i)=>{const col=S.floorTeams?S.teams[p.team||0].color:FLOOR_COLORS[i%FLOOR_COLORS.length];return `<div class="fp-row" style="--pc:${col}">
+      <span class="num">${i+1}</span><input class="field fp-name" data-i="${i}" maxlength="18" value="${esc(p.name||'')}" placeholder="اسم المتسابق ${i+1}">
+      <select class="field fp-cat" data-i="${i}">${catOpts(p.cat||'auto')}</select>
+      ${S.floorTeams?`<button class="fp-team" data-i="${i}" title="تبديل الفريق">${ic(S.teams[p.team||0].icon)} ${esc(S.teams[p.team||0].name)}</button>`:''}
+      ${L.length>2?`<button class="x" data-i="${i}" title="حذف">✕</button>`:''}</div>`}).join('')}</div>
+    <div class="fp-actions">${L.length<MAX?'<button class="addmem" id="fpAdd">＋ إضافة متسابق</button><button class="addmem" id="fpAdd4">＋ إضافة 4 متسابقين</button>':''}<button class="addmem" id="fpRnd">🎲 فئات عشوائية للجميع</button></div>`;
+  box.querySelectorAll('.fp-name').forEach(x=>x.oninput=e=>{L[+e.target.dataset.i].name=e.target.value;save()});
+  box.querySelectorAll('.fp-cat').forEach(x=>x.onchange=e=>{L[+e.target.dataset.i].cat=e.target.value;save();SFX.click()});
+  box.querySelectorAll('.fp-team').forEach(x=>x.onclick=()=>{const p=L[+x.dataset.i];p.team=p.team?0:1;save();SFX.click();renderFloorPlayers()});
+  box.querySelectorAll('.x').forEach(x=>x.onclick=()=>{L.splice(+x.dataset.i,1);save();renderFloorPlayers()});
+  const add=k=>{for(let j=0;j<k&&L.length<MAX;j++)L.push({name:'',cat:'auto',team:L.length%2});save();SFX.click();renderFloorPlayers();const ins=box.querySelectorAll('.fp-name');ins[ins.length-1]?.focus()};
+  $('#fpAdd')?.addEventListener('click',()=>add(1));$('#fpAdd4')?.addEventListener('click',()=>add(4));
+  $('#fpRnd').onclick=()=>{L.forEach(p=>p.cat='auto');save();SFX.whoosh();renderFloorPlayers()};
 }
 function renderTeam(i){
   const t=S.teams[i],el=$(i?'#teamB':'#teamA');el.style.setProperty('--tc',t.color);
@@ -1121,15 +1165,20 @@ function finish(team,ok,msg){
 
 /* ========= حرب المربعات ========= */
 let D=null,floorInt=null;
+const FLOOR_COLORS=['#ff5d8f','#3fb5ff','#22d39a','#ffb020','#9b7bff','#ff7a45','#21c7d9','#e84393','#2f6bff','#7ccf3a','#ff4d4d','#00b894','#fd79a8','#6c5ce7','#e1a84b','#0984e3','#d63031','#00cec9','#a29bfe','#fab1a0'];
+function floorPlayersList(){return S.floorPlayers.map((p,i)=>({name:(p.name||'').trim()||('متسابق '+(i+1)),cat:p.cat||'auto',team:p.team||0}))}
 function startFloor(teams){
-  const P=[];
-  teams.forEach((t,ti)=>{const names=S.teams[ti].members.map(m=>m.trim()).filter(Boolean);
-    (names.length?names:[t.name]).forEach((n,k)=>P.push({id:P.length,name:n,team:ti,color:k===0?t.color:shade(t.color,[-.18,.1,-.32,.18,-.42][(k-1)%5]),alive:true,wins:0,out:0}))});
-  if(P.length<2){toast('أضف لاعبَين على الأقل لبدء حرب المربعات');return}
-  const pool=BANK.filter(q=>q.t==='mc'&&S.cats.includes(q.c)&&(S.images||!q.img));
+  const list=floorPlayersList();
+  if(list.length<2){toast('أضف متسابقَين على الأقل');return}
+  const used=[...new Set([...S.cats,...list.map(p=>p.cat).filter(c=>c!=='auto'&&CATS[c])])];
+  const pool=BANK.filter(q=>q.t==='mc'&&used.includes(q.c)&&(S.images||!q.img));
   if(pool.length<60){toast('اختر فئات أكثر لهذا الوضع');return}
-  const n=P.length,cols=Math.ceil(Math.sqrt(n)),order=shuffle(P.map(p=>p.id)),cats=shuffle(S.cats);
-  const cells=order.map((pid,i)=>({i,r:Math.floor(i/cols),c:i%cols,owner:pid,cat:cats[i%cats.length]}));
+  const tc=[0,0];
+  const P=list.map((p,i)=>{let color;if(S.floorTeams){const t=teams[p.team],k=tc[p.team]++;color=k===0?t.color:shade(t.color,[-.18,.1,-.32,.18,-.42,.26,-.5][(k-1)%7])}else color=FLOOR_COLORS[i%FLOOR_COLORS.length];
+    return{id:i,name:p.name,team:S.floorTeams?p.team:-1,pref:p.cat,color,alive:true,wins:0,out:0}});
+  const n=P.length,cols=Math.min(7,Math.ceil(Math.sqrt(n*1.4))),order=shuffle(P.map(p=>p.id));
+  const rnd=shuffle(S.cats);let ri=0;
+  const cells=order.map((pid,i)=>{const pr=P[pid].pref;return{i,r:Math.floor(i/cols),c:i%cols,owner:pid,cat:pr!=='auto'&&CATS[pr]?pr:rnd[(ri++)%rnd.length]}});
   G={teams,mode:'floor',cur:-1,num:0,total:n-1,disp:[0,0],floor:{P,cells,cols,pool,elim:[],usedIds:new Set()}};
   SFX.start();Music.tense(false);Music.start();show('game');
   $('#qView').classList.add('hidden');$('#boardView').classList.add('hidden');$('#floorView').classList.remove('hidden');
@@ -1137,21 +1186,26 @@ function startFloor(teams){
 }
 const FP=id=>G.floor.P[id];
 const adj=(a,b)=>(a.r===b.r&&Math.abs(a.c-b.c)===1)||(a.c===b.c&&Math.abs(a.r-b.r)===1);
-function floorTargets(pid){const F=G.floor,mine=F.cells.filter(x=>x.owner===pid),all=F.cells.filter(x=>x.owner!==pid&&mine.some(m=>adj(m,x))),foes=all.filter(x=>FP(x.owner).team!==FP(pid).team);return foes.length?foes:all}
+function floorTargets(pid){const F=G.floor,mine=F.cells.filter(x=>x.owner===pid),all=F.cells.filter(x=>x.owner!==pid&&mine.some(m=>adj(m,x))),foes=all.filter(x=>FP(x.owner).team!==FP(pid).team||FP(pid).team<0);return foes.length?foes:all}
 function floorScore(){
-  const F=G.floor,cnt=[0,0];F.cells.forEach(x=>cnt[FP(x.owner).team]++);
-  G.teams.forEach((t,i)=>t.score=cnt[i]);G.disp=[...cnt];
-  const T=G.teams,alive=F.P.filter(p=>p.alive).length;
-  const box=(t,i)=>`<div class="sc ${i?'b':''}" style="--tc:${t.color}"><div class="sc-crest">${crest(t.icon,t.color,52,t.shape)}</div><div style="min-width:0"><div class="nm">${esc(t.name)}</div><div class="lives"><span>🟦 ${cnt[i]} مربع</span></div></div><div class="pts">${cnt[i]}</div></div>`;
-  $('#scorebar').innerHTML=box(T[0],0)+`<div class="mid"><div class="q-no">${alive} لاعب</div><small>حرب المربعات</small></div>`+box(T[1],1);
+  const F=G.floor,alive=F.P.filter(p=>p.alive).length,owned=id=>F.cells.filter(x=>x.owner===id).length;
   $('#prog').style.width=((F.P.length-alive)/(F.P.length-1)*100)+'%';
-  $('#tug').innerHTML=`<i style="flex:${cnt[0]+.01};background:${T[0].color}"></i><span>⚔️</span><i style="flex:${cnt[1]+.01};background:${T[1].color}"></i>`;
+  if(S.floorTeams){
+    const cnt=[0,0];F.cells.forEach(x=>cnt[FP(x.owner).team]++);G.teams.forEach((t,i)=>t.score=cnt[i]);G.disp=[...cnt];const T=G.teams;
+    const box=(t,i)=>`<div class="sc ${i?'b':''}" style="--tc:${t.color}"><div class="sc-crest">${crest(t.icon,t.color,52,t.shape)}</div><div style="min-width:0"><div class="nm">${esc(t.name)}</div><div class="lives"><span>🟦 ${cnt[i]} مربع</span></div></div><div class="pts">${cnt[i]}</div></div>`;
+    $('#scorebar').innerHTML=box(T[0],0)+`<div class="mid"><div class="q-no">${alive} متسابق</div><small>حرب المربعات</small></div>`+box(T[1],1);
+    $('#tug').style.display='';$('#tug').innerHTML=`<i style="flex:${cnt[0]+.01};background:${T[0].color}"></i><span>⚔️</span><i style="flex:${cnt[1]+.01};background:${T[1].color}"></i>`;
+  }else{
+    const top=F.P.filter(p=>p.alive).sort((a,b)=>owned(b.id)-owned(a.id)||b.wins-a.wins).slice(0,5);
+    $('#scorebar').innerHTML=`<div class="lb"><div class="lb-mid"><b>${alive}</b><small>متسابق متبقٍ</small></div>${top.map((p,i)=>`<span class="lbp" style="--pc:${p.color}">${i===0?'👑 ':''}${esc(p.name)} <b>${owned(p.id)}</b></span>`).join('')}</div>`;
+    $('#tug').style.display='none';
+  }
 }
 function renderFloor(mode={}){
   const F=G.floor,tg=new Set((mode.targets||[]).map(x=>x.i));
   const v=$('#floorView');
   v.innerHTML=`<div class="floor-hint" id="floorHint">${mode.hint||''}</div>
-  <div class="floor" style="grid-template-columns:repeat(${F.cols},1fr)">${F.cells.map(x=>{const p=FP(x.owner),ct=CATS[x.cat];
+  <div class="floor" style="grid-template-columns:repeat(${F.cols},minmax(0,1fr));max-width:min(${Math.max(560,F.cols*165)}px,100%)">${F.cells.map(x=>{const p=FP(x.owner),ct=CATS[x.cat];
     const edges=['r',0,1,'l',0,-1,'t',-1,0,'b',1,0];let br='';
     for(let k=0;k<12;k+=3){const nb=F.cells.find(y=>y.r===x.r+edges[k+1]&&y.c===x.c+edges[k+2]);if(!nb||nb.owner!==x.owner)br+=' e'+edges[k]}
     return `<button class="fcell${br}${mode.hi===x.owner?' hi':''}${tg.has(x.i)?' target':''}${mode.spin===x.i?' spin':''}" data-i="${x.i}" style="--pc:${p.color}" ${tg.has(x.i)?'':'tabindex="-1"'}>
@@ -1235,10 +1289,10 @@ function floorEnd(){
   const F=G.floor;floorScore();
   const rank=[...F.P].sort((x,y)=>(y.alive-x.alive)||(y.out-x.out));const champ=rank[0];
   const owned=id=>F.cells.filter(x=>x.owner===id).length;
-  const [A,B]=G.teams,win=A.score===B.score?-1:(A.score>B.score?0:1);
+  const [A,B]=G.teams,win=!S.floorTeams?-2:A.score===B.score?-1:(A.score>B.score?0:1);
   $('#results').innerHTML=`<div class="results"><div class="trophy">👑</div><h2>${F.P.filter(p=>p.alive).length===1?'بطل حرب المربعات: '+esc(champ.name):'انتهت حرب المربعات'}</h2>
-   <div class="awards"><div class="mvp">${win<0?'🤝 تعادل الفريقان في عدد المربعات':'🏆 الفريق الفائز: '+esc(G.teams[win].name)+' ('+G.teams[win].score+' مربعات)'}</div></div>
-   <div class="card floor-rank">${rank.map((p,i)=>`<div style="--pc:${p.color}"><span class="rk">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</span><span class="dot"></span><b>${esc(p.name)}</b><small>${esc(G.teams[p.team].name)}</small><span class="st">🟦 ${owned(p.id)} · ⚔️ ${p.wins} فوز</span></div>`).join('')}</div>
+   ${win===-2?'':`<div class="awards"><div class="mvp">${win<0?'🤝 تعادل الفريقان في عدد المربعات':'🏆 الفريق الفائز: '+esc(G.teams[win].name)+' ('+G.teams[win].score+' مربعات)'}</div></div>`}
+   <div class="card floor-rank">${rank.map((p,i)=>`<div style="--pc:${p.color}"><span class="rk">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</span><span class="dot"></span><b>${esc(p.name)}</b><small>${p.team>=0?esc(G.teams[p.team].name):CATS[p.pref]?CATS[p.pref].e+' '+CATS[p.pref].n:''}</small><span class="st">🟦 ${owned(p.id)} · ⚔️ ${p.wins} فوز</span></div>`).join('')}</div>
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><button class="btn btn-gold btn-lg" id="again">🔁 حرب جديدة</button><button class="btn btn-ghost btn-lg" id="toSetup">⚙️ تعديل اللاعبين والإعدادات</button></div></div>`;
   show('results');SFX.win();confetti(champ.color);
   $('#again').onclick=startGame;$('#toSetup').onclick=()=>{SFX.click();initSetup();show('setup')};
