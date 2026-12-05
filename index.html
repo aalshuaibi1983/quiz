@@ -394,6 +394,24 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .lbp{padding:8px 14px;border-radius:999px;background:color-mix(in srgb,var(--pc) 30%,rgba(255,255,255,.04));border:1.5px solid var(--pc);font-weight:800}
 .lbp b{font-family:'Lalezar';font-weight:400;font-size:1.15rem;margin-inline-start:4px}
 @media (max-width:820px){.fp-list{grid-template-columns:1fr}.fp-row{flex-wrap:wrap}.fp-row .fp-name{flex-basis:calc(100% - 80px)}}
+.climb{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:start}
+.ladder{padding:12px!important;display:flex;flex-direction:column;gap:4px;position:sticky;top:10px}
+.lad-top{text-align:center;font-weight:900;font-size:1.1rem;padding:6px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.04))}
+.rung{position:relative;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:11px;background:rgba(255,255,255,.04);font-weight:800;transition:.3s}
+.rung .ln{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.1);font-size:.8rem;flex:none}
+.rung .lv{font-family:'Lalezar';font-weight:400;font-size:1.15rem}
+.rung .tag{margin-inline-start:auto;font-size:.75rem;color:var(--muted)}
+.rung .me{position:absolute;left:-6px;font-size:1.4rem;animation:float 1.6s ease-in-out infinite}
+.rung.camp{border:1.5px solid rgba(127,211,255,.6)}
+.rung.peak{background:linear-gradient(90deg,rgba(255,255,255,.18),rgba(127,211,255,.12))}
+.rung.done{background:rgba(34,211,154,.22);color:#c9ffe9}
+.rung.done .ln{background:var(--ok);color:#00291b}
+.rung.now{background:#fff;color:#08275a;box-shadow:0 0 0 3px rgba(127,211,255,.6),0 0 24px rgba(127,211,255,.5);transform:scale(1.04)}
+.rung.now .ln{background:#08275a;color:#fff}.rung.now .tag{color:#08275a}
+.cq{padding:22px!important}
+.life.on{border-color:#7fd3ff;background:rgba(127,211,255,.2)}
+.life.quit{border-color:rgba(255,255,255,.4)}
+@media (max-width:820px){.climb{grid-template-columns:1fr}.ladder{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center;order:-1}.lad-top{display:none}.rung{padding:4px 6px;gap:4px}.rung .lv{font-size:.95rem}.rung .tag,.rung .me{display:none}}
 @media print{body *{display:none!important}body::after{content:"الطباعة غير مسموحة";display:block!important}}
 @media (max-width:820px){
   .teams{grid-template-columns:1fr}.vs{text-align:center;font-size:1.8rem}
@@ -453,6 +471,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
       <button class="mode" data-mode="buzzer"><div class="ico">🔔</div><div><b>جرس السرعة</b><span>السؤال للفريقين معًا، وأول من يضغط الجرس يجيب</span></div></button>
       <button class="mode" data-mode="board"><div class="ico">🎯</div><div><b>لوحة التحدي</b><span>كل فريق يختار الفئة وقيمة السؤال من اللوحة</span></div></button>
       <button class="mode" data-mode="floor"><div class="ico">🟦</div><div><b>حرب المربعات</b><span>لكل لاعب مربع وفئة، ومبارزات بساعتين — الفائز يستولي على أرض الخاسر</span></div></button>
+      <button class="mode" data-mode="climb"><div class="ico">🏔️</div><div><b>صعود القمة</b><span>كل متسابق يصعد 12 مستوى بأسئلة أصعب، مع مخيمات آمنة وخيار الانسحاب</span></div></button>
     </div>
     <div class="card floor-players hidden" id="floorPlayers"></div>
     <div class="teams" id="teamsBox">
@@ -492,6 +511,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
     <div class="tug" id="tug"></div>
     <div id="boardView" class="hidden"></div>
     <div id="floorView" class="hidden"></div>
+    <div id="climbView" class="hidden"></div>
     <div id="qView" class="hidden">
       <div class="turnbar" id="turnbar"></div>
       <div class="card qcard" id="qcard"><div class="mult-badge hidden" id="multBadge"></div>
@@ -510,7 +530,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 3.4</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 3.5</div>
 
 <script src="bank.js"></script>
 <script>
@@ -719,7 +739,7 @@ const musicIcon=()=>{$('#btnMusic').style.opacity=musicOn?1:.4};musicIcon();
 $('#btnMusic').onclick=()=>{musicOn=!musicOn;store.set('music',musicOn);musicIcon();if(musicOn&&G&&!$('#game').classList.contains('hidden'))Music.start();else Music.stop()};
 $('#btnFull').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
 $('#btnLogout').onclick=()=>confirmBox('تسجيل الخروج','سيُطلب رمز الدخول مرة أخرى على هذا الجهاز.','خروج',()=>{store.del('code');location.reload()});
-$('#btnHome').onclick=()=>confirmBox('إنهاء المباراة؟','سيتم عرض النتيجة الحالية.','إنهاء',()=>G&&G.mode==='floor'?floorEnd():endGame());
+$('#btnHome').onclick=()=>confirmBox('إنهاء المباراة؟','سيتم عرض النتيجة الحالية.','إنهاء',()=>G&&G.mode==='floor'?floorEnd():G&&G.mode==='climb'?climbEnd():endGame());
 
 function confirmBox(title,msg,okText,onOk){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="row"><button class="btn btn-gold">${esc(okText)}</button><button class="btn btn-ghost">إلغاء</button></div></div>`;document.body.appendChild(m);const [a,b]=m.querySelectorAll('button');a.onclick=()=>{m.remove();onOk()};b.onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()}}
 
@@ -762,6 +782,7 @@ function showRules(){
     <li><b>⚡ الجولات السريعة:</b> الأسئلة تُطرح على الفريقين بالتناوب، سؤال لكل فريق.</li>
     <li><b>🔔 جرس السرعة:</b> يظهر السؤال للفريقين معًا والإجابات مخفية. <b>أول فريق يضغط الجرس</b> تظهر له الإجابات ويجيب. الإجابة الصحيحة تمنح النقاط كاملة، و<b>الخاطئة تخصم نصف نقاط السؤال</b> وتنتقل الفرصة تلقائيًا للفريق الآخر بالنقاط كاملة. إذا لم يضغط أحد خلال الوقت تُكشف الإجابة.</li>
     <li><b>🟦 حرب المربعات:</b> أضف حتى <b>30 متسابقًا</b>، ولكل متسابق مربع على الأرضية و<b>فئة يختارها بنفسه</b> (أو عشوائية). يمكن اللعب فرديًا (كل متسابق لنفسه) أو كفريقين. يُختار متحدٍّ عشوائيًا فيتحدى صاحب مربع <b>مجاور</b> في <b>فئة ذلك المربع</b>. في المبارزة لكل لاعب رصيد وقت (مثل ساعة الشطرنج): تظهر الأسئلة تباعًا، ومن يجيب صحيحًا ينتقل الدور والوقت لمنافسه، والإجابة الخاطئة تُبقي الدور عنده حتى يصيب، ويمكنه <b>التمرير مقابل 3 ثوانٍ</b>. <b>من ينفد وقته يخسر</b> ويستولي الفائز على كل مربعاته. يستمر اللعب حتى يبقى بطل واحد يملك الأرضية، ويفوز الفريق صاحب أكثر مربعات. (الأزرار 1–4 للإجابة، والمسافة للتمرير)</li>
+    <li><b>🏔️ صعود القمة:</b> يصعد كل متسابق بدوره <b>12 مستوى</b> (10 ← 1000 نقطة) والأسئلة تزداد صعوبة. عند المستوى <b>5 و9 مخيمان آمنان</b>: إذا أخطأ بعدهما يعود إليهما ويحتفظ بنقاطهما، وإلا يعود للصفر. يمكنه <b>الانسحاب</b> في أي لحظة والاحتفاظ بنقاطه. وسائله (مرة واحدة لكل منها): ✂️ حذف إجابتين، 🔄 تبديل السؤال، 🛡️ محاولة ثانية. يفوز صاحب أعلى رصيد.</li>
     <li><b>🎯 لوحة التحدي:</b> الفريق صاحب الدور يختار من اللوحة <b>الفئة وقيمة السؤال</b> (100 أو 200 أو 300)، وكلما ارتفعت القيمة زادت الصعوبة. تنتهي اللعبة عند استخدام كل خانات اللوحة.</li></ul></section>
   <section><h4>🎤 من يجيب؟</h4><ul>
     <li>يظهر في أعلى السؤال <b>اسم الفريق واسم العضو</b> صاحب الدور، ويتناوب أعضاء الفريق على الإجابة بالترتيب.</li>
@@ -817,11 +838,11 @@ const save=()=>store.set('setup',S);
 
 function initSetup(){
   $$('#modes .mode').forEach(b=>{b.classList.toggle('on',b.dataset.mode===S.mode);b.onclick=()=>{S.mode=b.dataset.mode;save();SFX.click();initSetup()}});
-  $('#rowCount').classList.toggle('hidden',S.mode==='board');$('#rowBoard').classList.toggle('hidden',S.mode!=='board');$('#rowDiff').classList.toggle('hidden',S.mode==='board');$('#rowSteal').classList.toggle('hidden',S.mode==='buzzer'||S.mode==='floor');const fl=S.mode==='floor';$('#rowFloor').classList.toggle('hidden',!fl);$('#rowTimer').classList.toggle('hidden',fl);if(fl){$('#rowCount').classList.add('hidden');$('#rowDiff').classList.add('hidden')}
+  $('#rowCount').classList.toggle('hidden',S.mode==='board');$('#rowBoard').classList.toggle('hidden',S.mode!=='board');$('#rowDiff').classList.toggle('hidden',S.mode==='board');$('#rowSteal').classList.toggle('hidden',S.mode==='buzzer'||S.mode==='floor'||S.mode==='climb');const fl=S.mode==='floor',cl=S.mode==='climb';$('#rowFloor').classList.toggle('hidden',!fl);$('#rowTimer').classList.toggle('hidden',fl);if(fl||cl){$('#rowCount').classList.add('hidden');$('#rowDiff').classList.add('hidden')}
   $('#vol').value=volume;$('#vol').oninput=e=>setVolume(+e.target.value);$('#vol').onchange=()=>SFX.ok();
   if(S.mode==='board'&&S.cats.length>6)S.cats=S.cats.slice(0,6);
   renderTeam(0);renderTeam(1);
-  const isF=S.mode==='floor';$('#teamsBox').classList.toggle('hidden',isF&&!S.floorTeams);$('#teamsBox').classList.toggle('floor-mode',isF);$('#floorPlayers').classList.toggle('hidden',!isF);if(isF)renderFloorPlayers();
+  const isC=S.mode==='climb',isF=S.mode==='floor'||isC;$('#teamsBox').classList.toggle('hidden',isC||(isF&&!S.floorTeams));$('#teamsBox').classList.toggle('floor-mode',isF);$('#floorPlayers').classList.toggle('hidden',!isF);if(isF)renderFloorPlayers();
   const counts={};BANK.forEach(q=>counts[q.c]=(counts[q.c]||0)+1);
   $('#cats').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip ${S.cats.includes(k)?'on':''}" data-c="${k}" style="--cc:${v.c}">${v.e} ${v.n} <i>${counts[k]||0}</i></button>`).join('');
   $$('#cats .chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(S.cats.includes(c)){if(S.cats.length>1)S.cats=S.cats.filter(x=>x!==c)}else{if(S.mode==='board'&&S.cats.length>=6){toast('لوحة التحدي تتسع لـ 6 فئات كحد أقصى');return}S.cats.push(c)}save();SFX.click();initSetup()});
@@ -838,13 +859,13 @@ function initSetup(){
 function renderFloorPlayers(){
   const box=$('#floorPlayers'),L=S.floorPlayers,MAX=30;
   const catOpts=sel=>`<option value="auto" ${sel==='auto'?'selected':''}>🎲 فئة عشوائية</option>`+Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${sel===k?'selected':''}>${v.e} ${v.n}</option>`).join('');
-  box.innerHTML=`<div class="fp-head"><div class="lbl">👥 متسابقو حرب المربعات <small>(${L.length} / ${MAX}) — لكل متسابق مربع وفئة يختارها</small></div>
-    <div class="toggle" style="border:0;padding:0"><span>لعب كفريقين</span><button class="switch" data-k="floorTeams" id="fpTeams"></button></div></div>
-    <div class="fp-list">${L.map((p,i)=>{const col=S.floorTeams?S.teams[p.team||0].color:FLOOR_COLORS[i%FLOOR_COLORS.length];return `<div class="fp-row" style="--pc:${col}">
+  box.innerHTML=`<div class="fp-head"><div class="lbl">${S.mode==='climb'?'🧗 متسابقو صعود القمة':'👥 متسابقو حرب المربعات'} <small>(${L.length} / ${MAX}) — ${S.mode==='climb'?'يصعد كل متسابق بدوره، ويمكنه اختيار فئة أسئلته':'لكل متسابق مربع وفئة يختارها'}</small></div>
+    ${S.mode==='climb'?'':'<div class="toggle" style="border:0;padding:0"><span>لعب كفريقين</span><button class="switch" data-k="floorTeams" id="fpTeams"></button></div>'}</div>
+    <div class="fp-list">${L.map((p,i)=>{const col=S.floorTeams&&S.mode!=='climb'?S.teams[p.team||0].color:FLOOR_COLORS[i%FLOOR_COLORS.length];return `<div class="fp-row" style="--pc:${col}">
       <span class="num">${i+1}</span><input class="field fp-name" data-i="${i}" maxlength="18" value="${esc(p.name||'')}" placeholder="اسم المتسابق ${i+1}">
       <select class="field fp-cat" data-i="${i}">${catOpts(p.cat||'auto')}</select>
-      ${S.floorTeams?`<button class="fp-team" data-i="${i}" title="تبديل الفريق">${ic(S.teams[p.team||0].icon)} ${esc(S.teams[p.team||0].name)}</button>`:''}
-      ${L.length>2?`<button class="x" data-i="${i}" title="حذف">✕</button>`:''}</div>`}).join('')}</div>
+      ${S.floorTeams&&S.mode!=='climb'?`<button class="fp-team" data-i="${i}" title="تبديل الفريق">${ic(S.teams[p.team||0].icon)} ${esc(S.teams[p.team||0].name)}</button>`:''}
+      ${L.length>(S.mode==='climb'?1:2)?`<button class="x" data-i="${i}" title="حذف">✕</button>`:''}</div>`}).join('')}</div>
     <div class="fp-actions">${L.length<MAX?'<button class="addmem" id="fpAdd">＋ إضافة متسابق</button><button class="addmem" id="fpAdd4">＋ إضافة 4 متسابقين</button>':''}<button class="addmem" id="fpRnd">🎲 فئات عشوائية للجميع</button></div>`;
   box.querySelectorAll('.fp-name').forEach(x=>x.oninput=e=>{L[+e.target.dataset.i].name=e.target.value;save()});
   box.querySelectorAll('.fp-cat').forEach(x=>x.onchange=e=>{L[+e.target.dataset.i].cat=e.target.value;save();SFX.click()});
@@ -910,6 +931,8 @@ function startGame(){
   document.documentElement.style.setProperty('--a',teams[0].color);document.documentElement.style.setProperty('--b',teams[1].color);
   const pool=filterPool();
   if(S.mode==='floor')return startFloor(teams);
+  if(S.mode==='climb')return startClimb(teams);
+  $('#climbView').classList.add('hidden');
   $('#floorView').classList.add('hidden');
   G={teams,mode:S.mode,cur:0,num:0,mult:1,disp:[0,0],fast:null};
   if(S.mode!=='board'){
@@ -1298,6 +1321,127 @@ function floorEnd(){
    <div class="card floor-rank">${rank.map((p,i)=>`<div style="--pc:${p.color}"><span class="rk">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</span><span class="dot"></span><b>${esc(p.name)}</b><small>${p.team>=0?esc(G.teams[p.team].name):CATS[p.pref]?CATS[p.pref].e+' '+CATS[p.pref].n:''}</small><span class="st">🟦 ${owned(p.id)} · ⚔️ ${p.wins} فوز</span></div>`).join('')}</div>
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><button class="btn btn-gold btn-lg" id="again">🔁 حرب جديدة</button><button class="btn btn-ghost btn-lg" id="toSetup">⚙️ تعديل اللاعبين والإعدادات</button></div></div>`;
   show('results');SFX.win();confetti(champ.color);
+  $('#again').onclick=startGame;$('#toSetup').onclick=()=>{SFX.click();initSetup();show('setup')};
+}
+
+/* ========= صعود القمة ========= */
+const LADDER=[10,20,30,50,75,100,150,200,300,500,750,1000];
+const CAMPS=[5,9];// مستويات المخيمات الآمنة (1-based)
+let C=null,climbInt=null;
+function startClimb(teams){
+  const list=floorPlayersList();
+  if(!list.length){toast('أضف متسابقًا واحدًا على الأقل');return}
+  G={teams,mode:'climb',cur:-1,num:0,total:list.length,disp:[0,0],climb:{P:list.map((p,i)=>({id:i,name:p.name,cat:p.cat,color:FLOOR_COLORS[i%FLOOR_COLORS.length],score:0,level:0,status:'wait'})),idx:0,used:new Set()}};
+  SFX.start();Music.tense(false);Music.start();show('game');
+  ['#qView','#boardView','#floorView'].forEach(x=>$(x).classList.add('hidden'));$('#climbView').classList.remove('hidden');
+  climbScore();setTimeout(()=>climbIntro(0),900);
+}
+function climbScore(){
+  const P=G.climb.P,top=[...P].sort((a,b)=>b.score-a.score).slice(0,6);
+  $('#scorebar').innerHTML=`<div class="lb"><div class="lb-mid"><b>${Math.min(G.climb.idx+1,P.length)}/${P.length}</b><small>المتسابق</small></div>${top.map((p,i)=>`<span class="lbp" style="--pc:${p.color}">${i===0&&p.score?'👑 ':''}${esc(p.name)} <b>${p.score}</b></span>`).join('')}</div>`;
+  $('#tug').style.display='none';$('#prog').style.width=(G.climb.idx/P.length*100)+'%';
+}
+function climbIntro(i){
+  const p=G.climb.P[i];G.climb.idx=i;climbScore();
+  const cat=p.cat!=='auto'&&CATS[p.cat]?`الفئة: <b>${CATS[p.cat].e} ${CATS[p.cat].n}</b>`:'أسئلة من كل الفئات المختارة';
+  countBanner(p.color,'🧗',`دور ${esc(p.name)}`,`${cat}<br><small>12 مستوى نحو القمة — مخيمان آمنان عند المستوى 5 و9</small>`,()=>climbStart(i));
+}
+function climbStart(i){
+  const p=G.climb.P[i];p.status='play';
+  C={p,level:0,life:{fifty:1,swap:1,shield:1},shield:false,q:null,opts:null,busy:false,over:false,dis:new Set()};
+  $('#climbView').innerHTML=`<div class="climb">
+    <div class="ladder card" id="ladder"></div>
+    <div class="card cq"><div class="qmeta"><span class="cat" id="cCat"></span><div class="timer" id="cTimer"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="cfg" cx="50" cy="50" r="44" stroke-dasharray="276.46"/></svg><div class="t" id="cnum"></div></div><span class="diff" id="cLvl"></span></div>
+      <div class="qtext" id="cText"></div><div class="qimg" id="cImg"></div><div class="answers" id="cAns"></div>
+      <div class="lifelines" id="cLife"></div><div id="cFb"></div></div></div>`;
+  climbQ();
+}
+function ladderHTML(){
+  return `<div class="lad-top">🏔️ القمة</div>`+LADDER.map((v,k)=>k).reverse().map(k=>{const lv=k+1,cls=[lv-1<C.level?'done':'',lv-1===C.level&&!C.over?'now':'',CAMPS.includes(lv)?'camp':'',lv===12?'peak':''].join(' ');
+    return `<div class="rung ${cls}"><span class="ln">${lv}</span><span class="lv">${LADDER[k]}</span>${CAMPS.includes(lv)?'<span class="tag">⛺ مخيم</span>':''}${lv===12?'<span class="tag">🏆</span>':''}${lv-1===C.level&&!C.over?'<span class="me">🧗</span>':''}</div>`}).join('');
+}
+function climbPick(){
+  const p=C.p,d=C.level<4?1:C.level<8?2:3;
+  const cats=p.cat!=='auto'&&CATS[p.cat]?[p.cat]:S.cats;
+  let pool=BANK.filter(q=>q.t==='mc'&&cats.includes(q.c)&&(S.images||!q.img)&&!G.climb.used.has(q.id));
+  let byD=pool.filter(q=>q.d===d);if(byD.length<3)byD=pool.filter(q=>Math.abs(q.d-d)<=1);if(!byD.length)byD=pool;
+  if(!byD.length)byD=BANK.filter(q=>q.t==='mc'&&!G.climb.used.has(q.id));
+  const [q]=takeFresh(byD,1);G.climb.used.add(q.id);markUsed(q);return q;
+}
+function climbQ(q){
+  q=q||climbPick();C.q=q;C.opts=shuffle(q.o.map((o,i)=>({text:o,ok:i===0})));C.busy=false;C.dis=new Set();
+  $('#ladder').innerHTML=ladderHTML();
+  const ct=CATS[q.c];$('#cCat').textContent=`${ct.e} ${ct.n}`;$('#cCat').style.setProperty('--cc',ct.c);
+  $('#cLvl').innerHTML=`المستوى ${C.level+1} · ${LADDER[C.level]}`;
+  typeText($('#cText'),q.q);imgInto($('#cImg'),q);
+  $('#cAns').innerHTML=C.opts.map((o,i)=>`<button class="ans" style="animation-delay:${150+i*80}ms" data-i="${i}"><span class="k">${LETTERS[i]}</span><span>${esc(o.text)}</span></button>`).join('');
+  $$('#cAns .ans').forEach(b=>b.onclick=()=>climbAns(+b.dataset.i));
+  climbLife();$('#cFb').innerHTML='';SFX.reveal();
+  climbTimer(S.timer||(C.level<8?30:45));
+}
+function climbLife(){
+  const L=C.life;
+  $('#cLife').innerHTML=`<button class="life" data-l="fifty" ${L.fifty?'':'disabled'}>✂️ حذف إجابتين</button><button class="life" data-l="swap" ${L.swap?'':'disabled'}>🔄 تبديل السؤال</button><button class="life ${C.shield?'on':''}" data-l="shield" ${L.shield?'':'disabled'}>🛡️ محاولة ثانية</button>
+   <button class="life quit" id="cQuit">🏳️ انسحب بـ ${C.level?LADDER[C.level-1]:0} نقطة</button>`;
+  $$('#cLife .life[data-l]').forEach(b=>b.onclick=()=>climbUse(b.dataset.l));$('#cQuit').onclick=climbQuit;
+}
+function climbUse(l){
+  if(C.busy||C.over||!C.life[l])return;C.life[l]=0;SFX.life();
+  if(l==='fifty'){shuffle(C.opts.map((o,i)=>i).filter(i=>!C.opts[i].ok)).slice(0,2).forEach(i=>{C.dis.add(i);const b=$(`#cAns .ans[data-i="${i}"]`);b.classList.add('gone');b.disabled=true})}
+  if(l==='swap'){stopClimbTimer();climbQ();return}
+  if(l==='shield'){C.shield=true;overlayMini('🛡️ الدرع مفعّل: لديك محاولة ثانية في هذا السؤال')}
+  climbLife();
+}
+function climbTimer(sec){
+  stopClimbTimer();const el=$('#cTimer');C.tleft=sec;C.tmax=sec;const fg=$('#cfg'),Cc=276.46;let last=Date.now(),lastSec=sec+1;
+  const draw=()=>{$('#cnum').textContent=Math.ceil(C.tleft);fg.style.strokeDashoffset=Cc*(1-C.tleft/C.tmax);el.classList.toggle('warn',C.tleft<=5)};draw();
+  climbInt=setInterval(()=>{if(C.busy)return;const now=Date.now();C.tleft=Math.max(0,C.tleft-(now-last)/1000);last=now;draw();
+    const cs=Math.ceil(C.tleft);if(cs!==lastSec){lastSec=cs;if(cs<=5&&cs>0){SFX.tick();Music.tense(true)}else if(cs<=10&&cs>0)SFX.tock()}
+    if(C.tleft<=0){stopClimbTimer();climbFall('⌛ انتهى الوقت!')}},100);
+  C.resume=()=>{last=Date.now()};
+}
+function stopClimbTimer(){clearInterval(climbInt);climbInt=null;Music.tense(false)}
+function climbAns(i){
+  if(!C||C.over||C.busy||C.dis.has(i))return;C.busy=true;
+  const b=$(`#cAns .ans[data-i="${i}"]`);$$('#cAns .ans').forEach(x=>x.disabled=true);$('#cLife').innerHTML='';
+  b.classList.add('picked');SFX.lock();SFX.suspense();
+  setTimeout(()=>{b.classList.remove('picked');
+    if(C.opts[i].ok){b.classList.add('right');SFX.ok();flash('rgba(34,211,154,.5)');vib(60);C.level++;C.p.score=LADDER[C.level-1];C.p.level=C.level;climbScore();
+      $('#ladder').innerHTML=ladderHTML();
+      if(C.level===12)return climbDone(true);
+      const camp=CAMPS.includes(C.level);if(camp)setTimeout(()=>{SFX.streak();overlayMini('⛺ وصلت إلى مخيم آمن! نقاطك '+LADDER[C.level-1]+' مضمونة')},600);
+      setTimeout(()=>SFX.cheer(),300);
+      $('#cFb').innerHTML=`<div class="feedback ok"><div>🎉 إجابة صحيحة! رصيدك الآن ${LADDER[C.level-1]} نقطة</div><div class="row"><button class="btn btn-gold" id="cNext">⬆️ اصعد إلى المستوى ${C.level+1} (${LADDER[C.level]})</button><button class="btn btn-ghost" id="cStop">🏳️ أكتفي بـ ${LADDER[C.level-1]}</button></div></div>`;
+      $('#cNext').onclick=()=>{SFX.whoosh();climbQ()};$('#cStop').onclick=climbQuit;$('#cNext').focus({preventScroll:true});
+    }else{
+      b.classList.add('wrong');SFX.bad();flash('rgba(255,77,109,.5)');vib([90,60,90]);C.dis.add(i);
+      if(C.shield){C.shield=false;C.busy=false;overlayMini('🛡️ الدرع أنقذك! حاول مرة أخرى');$$('#cAns .ans').forEach((x,k)=>{if(!C.dis.has(k))x.disabled=false});climbLife();C.resume&&C.resume();return}
+      climbFall('❌ إجابة خاطئة!');
+    }},1000);
+}
+function climbFall(msg){
+  if(C.over)return;stopClimbTimer();
+  const camp=[...CAMPS].reverse().find(l=>C.level>=l);const keep=camp?LADDER[camp-1]:0;
+  C.opts.forEach((o,k)=>{if(o.ok)$(`#cAns .ans[data-i="${k}"]`)?.classList.add('right')});$$('#cAns .ans').forEach(x=>x.disabled=true);
+  C.p.score=keep;setTimeout(()=>SFX.aww(),300);climbDone(false,`${msg} ${camp?`تعود إلى المخيم الآمن وتحتفظ بـ ${keep} نقطة`:'تعود إلى نقطة البداية'}`);
+}
+function climbQuit(){if(!C||C.over||C.busy)return;stopClimbTimer();C.p.score=C.level?LADDER[C.level-1]:0;SFX.click();climbDone(false,`🏳️ انسحبت بأمان واحتفظت بـ ${C.p.score} نقطة`,true)}
+function climbDone(summit,msg){
+  C.over=true;stopClimbTimer();C.p.status='done';climbScore();$('#cLife').innerHTML='';$('#ladder').innerHTML=ladderHTML();
+  const P=G.climb.P,i=G.climb.idx,last=i>=P.length-1;
+  if(summit){SFX.win();confetti(C.p.color);msg=`🏆 وصل ${C.p.name} إلى القمة! 1000 نقطة`}
+  $('#cFb').innerHTML=`<div class="feedback ${summit?'ok':'no'}"><div>${esc(msg)}</div><div class="row"><button class="btn btn-gold" id="cNextP">${last?'🏆 عرض النتائج':'التالي: '+esc(P[i+1].name)+' ⬅️'}</button></div></div>`;
+  $('#cNextP').onclick=()=>{SFX.click();if(last)climbEnd();else climbIntro(i+1)};
+}
+document.addEventListener('keydown',e=>{if(!C||C.over||!G||G.mode!=='climb'||document.querySelector('.modal'))return;const map={'1':0,'2':1,'3':2,'4':3,'١':0,'٢':1,'٣':2,'٤':3};
+  if(e.key in map&&!C.busy){e.preventDefault();climbAns(map[e.key])}});
+function climbEnd(){
+  stopClimbTimer();if(C)C.over=true;Music.stop();
+  const P=[...G.climb.P].sort((a,b)=>b.score-a.score||b.level-a.level),champ=P[0];
+  $('#results').innerHTML=`<div class="results"><div class="trophy">🏔️</div><h2>${champ&&champ.score?'الأعلى صعودًا: '+esc(champ.name):'انتهى صعود القمة'}</h2>
+   <div class="card floor-rank">${P.map((p,i)=>`<div style="--pc:${p.color}"><span class="rk">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</span><b>${esc(p.name)}</b><small>${p.level===12?'🏆 بلغ القمة':'وصل إلى المستوى '+p.level}</small><span class="st">${p.score} نقطة</span></div>`).join('')}</div>
+   <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><button class="btn btn-gold btn-lg" id="again">🔁 صعود جديد</button><button class="btn btn-ghost btn-lg" id="toSetup">⚙️ تعديل المتسابقين</button></div></div>`;
+  show('results');if(champ&&champ.score){SFX.win();confetti(champ.color)}else SFX.tie();
   $('#again').onclick=startGame;$('#toSetup').onclick=()=>{SFX.click();initSetup();show('setup')};
 }
 
