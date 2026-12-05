@@ -255,7 +255,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .rules td{padding:7px 10px;border-bottom:1px solid var(--line)}
 .rules td:last-child{font-weight:800;text-align:left;white-space:nowrap}
 .rules .close{display:block;margin:14px auto 0}
-.modes{grid-template-columns:repeat(3,1fr)!important}
+.modes{grid-template-columns:repeat(2,1fr)!important}
 .vol{width:150px;accent-color:#7fd3ff}
 .tug{height:12px;border-radius:9px;display:flex;align-items:center;overflow:hidden;margin:-6px 0 14px;background:rgba(255,255,255,.08);gap:0}
 .tug i{display:block;height:100%;transition:flex .8s cubic-bezier(.2,.9,.3,1.2)}
@@ -340,6 +340,38 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .install-help .ib{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.12);padding:0 4px}
 .install-help .sub{color:var(--muted);font-size:.9rem}
 @media (display-mode: standalone){.foot{padding-bottom:max(8px,env(safe-area-inset-bottom))}.wrap{padding-top:max(18px,env(safe-area-inset-top))}}
+.floor-hint{text-align:center;font-weight:800;font-size:1.1rem;margin:0 0 12px;min-height:34px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.floor{display:grid;gap:0;max-width:min(760px,100%);margin:0 auto;border-radius:20px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5);border:3px solid rgba(255,255,255,.85)}
+.fcell{position:relative;aspect-ratio:1.6;min-height:70px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 92%,#fff),var(--pc) 55%,color-mix(in srgb,var(--pc) 70%,#000));border:0 solid rgba(255,255,255,.95);transition:transform .2s,filter .2s;cursor:default}
+.fcell.er{border-right-width:3px}.fcell.el{border-left-width:3px}.fcell.et{border-top-width:3px}.fcell.eb{border-bottom-width:3px}
+.fcell .fn{font-weight:900;font-size:clamp(.8rem,1.8vw,1.15rem);text-shadow:0 2px 6px rgba(0,0,0,.5);text-align:center;line-height:1.2}
+.fcell .fc{font-size:clamp(.65rem,1.4vw,.85rem);font-weight:700;background:rgba(0,0,0,.28);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.fcell.hi{filter:brightness(1.25);z-index:1;box-shadow:inset 0 0 0 4px #fff}
+.fcell.spin{filter:brightness(1.6);box-shadow:inset 0 0 0 5px #fff;z-index:2}
+.fcell.target{cursor:pointer;animation:tgt 1s ease-in-out infinite;z-index:1}
+.fcell.target::after{content:"⚔️";position:absolute;top:6px;left:8px;font-size:1.1rem}
+.fcell.target:hover{transform:scale(1.04);filter:brightness(1.3)}
+@keyframes tgt{50%{box-shadow:inset 0 0 0 4px rgba(255,255,255,.9),0 0 24px rgba(255,255,255,.5)}}
+.floor-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.duel .clocks{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:14px}
+.clock{padding:14px 16px;border-radius:22px;background:rgba(255,255,255,.06);border:2px solid transparent;text-align:center;transition:.25s;opacity:.6}
+.clock.on{opacity:1;border-color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 45%,transparent),rgba(255,255,255,.04));box-shadow:0 0 34px color-mix(in srgb,var(--pc) 55%,transparent);transform:scale(1.03)}
+.clock .cn{font-weight:900;font-size:1.15rem}
+.clock .ct{font-family:'Lalezar';font-size:clamp(2.4rem,7vw,3.8rem);line-height:1.1;direction:ltr}
+.clock.low .ct{color:#ff8fa3;animation:pulse .5s infinite alternate}
+.clock .cbar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+.clock .cbar i{display:block;height:100%;background:var(--pc);transition:width .1s linear}
+.vsx{font-family:'Lalezar';font-size:2rem;color:#7fd3ff;text-shadow:0 0 18px rgba(127,211,255,.6)}
+.dcard{padding:20px}
+.dturn .pill{font-size:1rem}
+.dq{font-size:clamp(1.2rem,2.6vw,1.8rem)!important;margin:6px auto 12px!important}
+.floor-rank{max-width:620px;margin:16px auto 0;display:flex;flex-direction:column;gap:8px;text-align:right}
+.floor-rank>div{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.05);border-inline-start:5px solid var(--pc)}
+.floor-rank .rk{width:30px;text-align:center;font-weight:900}
+.floor-rank small{color:var(--muted)}
+.floor-rank .st{margin-inline-start:auto;color:var(--muted);font-weight:700;font-size:.9rem}
+@media (max-width:820px){.fcell{min-height:64px;padding:4px}.duel .clocks{gap:6px}.clock{padding:10px 8px}.vsx{font-size:1.3rem}}
 @media print{body *{display:none!important}body::after{content:"الطباعة غير مسموحة";display:block!important}}
 @media (max-width:820px){
   .teams{grid-template-columns:1fr}.vs{text-align:center;font-size:1.8rem}
@@ -398,6 +430,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
       <button class="mode on" data-mode="classic"><div class="ico">⚡</div><div><b>الجولات السريعة</b><span>أسئلة متتالية يتناوب عليها الفريقان مع فرصة السرقة</span></div></button>
       <button class="mode" data-mode="buzzer"><div class="ico">🔔</div><div><b>جرس السرعة</b><span>السؤال للفريقين معًا، وأول من يضغط الجرس يجيب</span></div></button>
       <button class="mode" data-mode="board"><div class="ico">🎯</div><div><b>لوحة التحدي</b><span>كل فريق يختار الفئة وقيمة السؤال من اللوحة</span></div></button>
+      <button class="mode" data-mode="floor"><div class="ico">🟦</div><div><b>حرب المربعات</b><span>لكل لاعب مربع وفئة، ومبارزات بساعتين — الفائز يستولي على أرض الخاسر</span></div></button>
     </div>
     <div class="teams">
       <div class="card team" id="teamA"></div>
@@ -412,7 +445,8 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
       <div class="card">
         <div class="opt-row" id="rowCount"><div class="lbl">🔢 عدد الأسئلة لكل فريق</div><div class="seg" data-k="perTeam"><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="20">20</button></div></div>
         <div class="opt-row hidden" id="rowBoard"><div class="lbl">🎯 عدد الأسئلة لكل خانة قيمة <small>(حتى 6 فئات)</small></div><div class="seg" data-k="boardRows"><button data-v="1">مرة</button><button data-v="2">مرتين</button></div></div>
-        <div class="opt-row"><div class="lbl">⏱️ وقت الإجابة</div><div class="seg" data-k="timer"><button data-v="15">15ث</button><button data-v="30">30ث</button><button data-v="45">45ث</button><button data-v="60">60ث</button><button data-v="0">بلا</button></div></div>
+        <div class="opt-row hidden" id="rowFloor"><div class="lbl">⏳ رصيد الوقت لكل لاعب في المبارزة</div><div class="seg" data-k="floorTime"><button data-v="30">30ث</button><button data-v="45">45ث</button><button data-v="60">60ث</button></div></div>
+        <div class="opt-row" id="rowTimer"><div class="lbl">⏱️ وقت الإجابة</div><div class="seg" data-k="timer"><button data-v="15">15ث</button><button data-v="30">30ث</button><button data-v="45">45ث</button><button data-v="60">60ث</button><button data-v="0">بلا</button></div></div>
         <div class="opt-row"><div class="lbl">🧩 نوع الأسئلة</div><div class="seg" data-k="types"><button data-v="all">الكل</button><button data-v="mc">4 خيارات</button><button data-v="tf">صح / خطأ</button></div></div>
         <div class="opt-row" id="rowDiff"><div class="lbl">📈 الصعوبة</div><div class="seg" data-k="diff"><button data-v="0">منوّعة</button><button data-v="1">سهلة</button><button data-v="2">متوسطة</button><button data-v="3">صعبة</button></div></div>
         <div class="toggle" id="rowSteal"><span>🦅 فرصة السرقة للفريق الآخر عند الخطأ</span><button class="switch" data-k="steal"></button></div>
@@ -434,6 +468,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
     <div class="progress"><i id="prog"></i></div>
     <div class="tug" id="tug"></div>
     <div id="boardView" class="hidden"></div>
+    <div id="floorView" class="hidden"></div>
     <div id="qView" class="hidden">
       <div class="turnbar" id="turnbar"></div>
       <div class="card qcard" id="qcard"><div class="mult-badge hidden" id="multBadge"></div>
@@ -661,7 +696,7 @@ const musicIcon=()=>{$('#btnMusic').style.opacity=musicOn?1:.4};musicIcon();
 $('#btnMusic').onclick=()=>{musicOn=!musicOn;store.set('music',musicOn);musicIcon();if(musicOn&&G&&!$('#game').classList.contains('hidden'))Music.start();else Music.stop()};
 $('#btnFull').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
 $('#btnLogout').onclick=()=>confirmBox('تسجيل الخروج','سيُطلب رمز الدخول مرة أخرى على هذا الجهاز.','خروج',()=>{store.del('code');location.reload()});
-$('#btnHome').onclick=()=>confirmBox('إنهاء المباراة؟','سيتم عرض النتيجة الحالية.','إنهاء',()=>endGame());
+$('#btnHome').onclick=()=>confirmBox('إنهاء المباراة؟','سيتم عرض النتيجة الحالية.','إنهاء',()=>G&&G.mode==='floor'?floorEnd():endGame());
 
 function confirmBox(title,msg,okText,onOk){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="row"><button class="btn btn-gold">${esc(okText)}</button><button class="btn btn-ghost">إلغاء</button></div></div>`;document.body.appendChild(m);const [a,b]=m.querySelectorAll('button');a.onclick=()=>{m.remove();onOk()};b.onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()}}
 
@@ -700,6 +735,7 @@ function showRules(){
   <section><h4>🕹️ أوضاع اللعب</h4><ul>
     <li><b>⚡ الجولات السريعة:</b> الأسئلة تُطرح على الفريقين بالتناوب، سؤال لكل فريق.</li>
     <li><b>🔔 جرس السرعة:</b> يظهر السؤال للفريقين معًا والإجابات مخفية. <b>أول فريق يضغط الجرس</b> تظهر له الإجابات ويجيب. الإجابة الصحيحة تمنح النقاط كاملة، و<b>الخاطئة تخصم نصف نقاط السؤال</b> وتنتقل الفرصة تلقائيًا للفريق الآخر بالنقاط كاملة. إذا لم يضغط أحد خلال الوقت تُكشف الإجابة.</li>
+    <li><b>🟦 حرب المربعات:</b> لكل لاعب مربع على الأرضية ومعه فئة. يُختار متحدٍّ عشوائيًا فيتحدى صاحب مربع <b>مجاور</b> في <b>فئة ذلك المربع</b>. في المبارزة لكل لاعب رصيد وقت (مثل ساعة الشطرنج): تظهر الأسئلة تباعًا، ومن يجيب صحيحًا ينتقل الدور والوقت لمنافسه، والإجابة الخاطئة تُبقي الدور عنده حتى يصيب، ويمكنه <b>التمرير مقابل 3 ثوانٍ</b>. <b>من ينفد وقته يخسر</b> ويستولي الفائز على كل مربعاته. يستمر اللعب حتى يبقى بطل واحد يملك الأرضية، ويفوز الفريق صاحب أكثر مربعات. (الأزرار 1–4 للإجابة، والمسافة للتمرير)</li>
     <li><b>🎯 لوحة التحدي:</b> الفريق صاحب الدور يختار من اللوحة <b>الفئة وقيمة السؤال</b> (100 أو 200 أو 300)، وكلما ارتفعت القيمة زادت الصعوبة. تنتهي اللعبة عند استخدام كل خانات اللوحة.</li></ul></section>
   <section><h4>🎤 من يجيب؟</h4><ul>
     <li>يظهر في أعلى السؤال <b>اسم الفريق واسم العضو</b> صاحب الدور، ويتناوب أعضاء الفريق على الإجابة بالترتيب.</li>
@@ -743,7 +779,7 @@ function showRules(){
 }
 $('#btnRules').onclick=showRules;$('#rulesBtn').onclick=showRules;
 /* ========= الإعداد ========= */
-const DEF={mode:'classic',perTeam:10,boardRows:1,timer:30,types:'all',diff:0,steal:true,images:true,golden:true,final:true,cats:Object.keys(CATS),
+const DEF={floorTime:45,mode:'classic',perTeam:10,boardRows:1,timer:30,types:'all',diff:0,steal:true,images:true,golden:true,final:true,cats:Object.keys(CATS),
   teams:[{name:'الصقور',color:COLORS[0],icon:'🦅',members:['','']},{name:'الأسود',color:COLORS[1],icon:'🦁',members:['','']}]};
 let S=Object.assign(structuredClone(DEF),store.get('setup',{}));
 if(S.cats.some(c=>c==='gulf'||c==='syria')&&!S.cats.includes('series'))S.cats.push('series');
@@ -755,7 +791,7 @@ const save=()=>store.set('setup',S);
 
 function initSetup(){
   $$('#modes .mode').forEach(b=>{b.classList.toggle('on',b.dataset.mode===S.mode);b.onclick=()=>{S.mode=b.dataset.mode;save();SFX.click();initSetup()}});
-  $('#rowCount').classList.toggle('hidden',S.mode==='board');$('#rowBoard').classList.toggle('hidden',S.mode!=='board');$('#rowDiff').classList.toggle('hidden',S.mode==='board');$('#rowSteal').classList.toggle('hidden',S.mode==='buzzer');
+  $('#rowCount').classList.toggle('hidden',S.mode==='board');$('#rowBoard').classList.toggle('hidden',S.mode!=='board');$('#rowDiff').classList.toggle('hidden',S.mode==='board');$('#rowSteal').classList.toggle('hidden',S.mode==='buzzer'||S.mode==='floor');const fl=S.mode==='floor';$('#rowFloor').classList.toggle('hidden',!fl);$('#rowTimer').classList.toggle('hidden',fl);if(fl){$('#rowCount').classList.add('hidden');$('#rowDiff').classList.add('hidden')}
   $('#vol').value=volume;$('#vol').oninput=e=>setVolume(+e.target.value);$('#vol').onchange=()=>SFX.ok();
   if(S.mode==='board'&&S.cats.length>6)S.cats=S.cats.slice(0,6);
   renderTeam(0);renderTeam(1);
@@ -826,6 +862,8 @@ function startGame(){
   if(teams[0].name===teams[1].name)teams[1].name+=' 2';
   document.documentElement.style.setProperty('--a',teams[0].color);document.documentElement.style.setProperty('--b',teams[1].color);
   const pool=filterPool();
+  if(S.mode==='floor')return startFloor(teams);
+  $('#floorView').classList.add('hidden');
   G={teams,mode:S.mode,cur:0,num:0,mult:1,disp:[0,0],fast:null};
   if(S.mode!=='board'){
     const n=S.perTeam*2;
@@ -932,8 +970,9 @@ function ask(q,forceD){
   if(G.mode==='buzzer'){$('#answers').classList.add('locked');$('#lifelines').innerHTML='';renderBuzzers(true);startTimer(S.timer?Math.min(S.timer,20):20,noBuzz)}
   else{renderBuzzers(false);renderLifelines();startTimer(S.timer)}
 }
-function renderImg(q){
-  const box=$('#qImg');box.innerHTML='';if(!q.img){box.classList.add('hidden');return}box.classList.remove('hidden');
+function renderImg(q){imgInto($('#qImg'),q)}
+function imgInto(box,q){
+  box.innerHTML='';if(!q.img){box.classList.add('hidden');return}box.classList.remove('hidden');
   if(q.img.t==='flag'){box.innerHTML=`<div class="flag">${q.img.svg}</div>`;const s=box.querySelector('svg');s.removeAttribute('width');s.removeAttribute('height');s.setAttribute('preserveAspectRatio','xMidYMid slice')}
   else if(q.img.t==='shape'){box.innerHTML=`<div class="shape"><svg xmlns="http://www.w3.org/2000/svg"><path d="${esc(q.img.p)}"/></svg></div>`;requestAnimationFrame(()=>{const s=box.querySelector('svg'),bb=s.querySelector('path').getBBox(),p=Math.max(bb.width,bb.height)*.06;s.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)})}
   else if(q.img.t==='logo'){const h=q.img.h||'ffffff',r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16),lum=(.299*r+.587*g+.114*b)/255;
@@ -1078,6 +1117,131 @@ function finish(team,ok,msg){
     if(G.mode==='buzzer')G.teams.forEach(t=>t.turn++);else G.teams[G.cur].turn++;
     if(last)return endGame();
     if(G.mode==='board'){G.cur=1-G.cur;renderBoard()}else nextRound()};
+}
+
+/* ========= حرب المربعات ========= */
+let D=null,floorInt=null;
+function startFloor(teams){
+  const P=[];
+  teams.forEach((t,ti)=>{const names=S.teams[ti].members.map(m=>m.trim()).filter(Boolean);
+    (names.length?names:[t.name]).forEach((n,k)=>P.push({id:P.length,name:n,team:ti,color:k===0?t.color:shade(t.color,[-.18,.1,-.32,.18,-.42][(k-1)%5]),alive:true,wins:0,out:0}))});
+  if(P.length<2){toast('أضف لاعبَين على الأقل لبدء حرب المربعات');return}
+  const pool=BANK.filter(q=>q.t==='mc'&&S.cats.includes(q.c)&&(S.images||!q.img));
+  if(pool.length<60){toast('اختر فئات أكثر لهذا الوضع');return}
+  const n=P.length,cols=Math.ceil(Math.sqrt(n)),order=shuffle(P.map(p=>p.id)),cats=shuffle(S.cats);
+  const cells=order.map((pid,i)=>({i,r:Math.floor(i/cols),c:i%cols,owner:pid,cat:cats[i%cats.length]}));
+  G={teams,mode:'floor',cur:-1,num:0,total:n-1,disp:[0,0],floor:{P,cells,cols,pool,elim:[],usedIds:new Set()}};
+  SFX.start();Music.tense(false);Music.start();show('game');
+  $('#qView').classList.add('hidden');$('#boardView').classList.add('hidden');$('#floorView').classList.remove('hidden');
+  floorScore();renderFloor();setTimeout(floorSpin,1100);
+}
+const FP=id=>G.floor.P[id];
+const adj=(a,b)=>(a.r===b.r&&Math.abs(a.c-b.c)===1)||(a.c===b.c&&Math.abs(a.r-b.r)===1);
+function floorTargets(pid){const F=G.floor,mine=F.cells.filter(x=>x.owner===pid),all=F.cells.filter(x=>x.owner!==pid&&mine.some(m=>adj(m,x))),foes=all.filter(x=>FP(x.owner).team!==FP(pid).team);return foes.length?foes:all}
+function floorScore(){
+  const F=G.floor,cnt=[0,0];F.cells.forEach(x=>cnt[FP(x.owner).team]++);
+  G.teams.forEach((t,i)=>t.score=cnt[i]);G.disp=[...cnt];
+  const T=G.teams,alive=F.P.filter(p=>p.alive).length;
+  const box=(t,i)=>`<div class="sc ${i?'b':''}" style="--tc:${t.color}"><div class="sc-crest">${crest(t.icon,t.color,52,t.shape)}</div><div style="min-width:0"><div class="nm">${esc(t.name)}</div><div class="lives"><span>🟦 ${cnt[i]} مربع</span></div></div><div class="pts">${cnt[i]}</div></div>`;
+  $('#scorebar').innerHTML=box(T[0],0)+`<div class="mid"><div class="q-no">${alive} لاعب</div><small>حرب المربعات</small></div>`+box(T[1],1);
+  $('#prog').style.width=((F.P.length-alive)/(F.P.length-1)*100)+'%';
+  $('#tug').innerHTML=`<i style="flex:${cnt[0]+.01};background:${T[0].color}"></i><span>⚔️</span><i style="flex:${cnt[1]+.01};background:${T[1].color}"></i>`;
+}
+function renderFloor(mode={}){
+  const F=G.floor,tg=new Set((mode.targets||[]).map(x=>x.i));
+  const v=$('#floorView');
+  v.innerHTML=`<div class="floor-hint" id="floorHint">${mode.hint||''}</div>
+  <div class="floor" style="grid-template-columns:repeat(${F.cols},1fr)">${F.cells.map(x=>{const p=FP(x.owner),ct=CATS[x.cat];
+    const edges=['r',0,1,'l',0,-1,'t',-1,0,'b',1,0];let br='';
+    for(let k=0;k<12;k+=3){const nb=F.cells.find(y=>y.r===x.r+edges[k+1]&&y.c===x.c+edges[k+2]);if(!nb||nb.owner!==x.owner)br+=' e'+edges[k]}
+    return `<button class="fcell${br}${mode.hi===x.owner?' hi':''}${tg.has(x.i)?' target':''}${mode.spin===x.i?' spin':''}" data-i="${x.i}" style="--pc:${p.color}" ${tg.has(x.i)?'':'tabindex="-1"'}>
+      <span class="fn">${esc(p.name)}</span><span class="fc">${ct.e} ${ct.n}</span></button>`}).join('')}</div>
+  <div class="floor-actions" id="floorActions">${mode.actions||''}</div>`;
+  v.querySelectorAll('.fcell.target').forEach(b=>b.onclick=()=>{const x=F.cells[+b.dataset.i];SFX.click();duelIntro(mode.chal,x.owner,x.cat)});
+  (mode.bind||(()=>{}))();
+}
+function floorSpin(){
+  const F=G.floor,alive=F.P.filter(p=>p.alive);
+  if(alive.length<=1)return floorEnd();
+  const cand=F.cells.filter(x=>FP(x.owner).alive);const final=cand[Math.floor(Math.random()*cand.length)];
+  let k=0;const steps=16+Math.floor(Math.random()*6);
+  renderFloor({hint:'🎲 اختيار المتحدي...'});
+  (function tick(){const x=k<steps?cand[Math.floor(Math.random()*cand.length)]:final;
+    $$('#floorView .fcell').forEach(b=>b.classList.toggle('spin',+b.dataset.i===x.i));SFX.tock();
+    if(k++<steps)setTimeout(tick,60+k*9);else setTimeout(()=>{SFX.go();floorChoose(final.owner)},350)})();
+}
+function floorChoose(pid){
+  const p=FP(pid),targets=floorTargets(pid);
+  renderFloor({chal:pid,hi:pid,targets,
+    hint:`<span class="pill" style="--tc:${p.color}">🎯 ${esc(p.name)}</span> اختر مربعًا مجاورًا لتتحدى صاحبه في فئته`,
+    actions:`<button class="btn btn-ghost" id="rndTarget">🎲 منافس عشوائي</button>`,
+    bind:()=>{$('#rndTarget').onclick=()=>{const x=targets[Math.floor(Math.random()*targets.length)];duelIntro(pid,x.owner,x.cat)}}});
+}
+function duelIntro(a,b,cat){
+  const A=FP(a),B=FP(b),ct=CATS[cat];
+  countBanner('#7fd3ff','⚔️',`${esc(A.name)} 🆚 ${esc(B.name)}`,`الفئة: <b>${ct.e} ${ct.n}</b><br><small>لكل لاعب ${S.floorTime} ثانية — من ينفد وقته يخسر</small>`,()=>duelStart(a,b,cat));
+}
+function duelStart(a,b,cat){
+  const F=G.floor;
+  let qs=shuffle(F.pool.filter(q=>q.c===cat&&!F.usedIds.has(q.id)));
+  if(qs.length<25)qs=qs.concat(shuffle(F.pool.filter(q=>q.c!==cat&&!F.usedIds.has(q.id))).slice(0,40));
+  D={a,b,cat,turn:a,time:{[a]:S.floorTime,[b]:S.floorTime},qs,q:null,opts:null,locked:false,over:false};
+  $('#floorView').innerHTML=`<div class="duel">
+    <div class="clocks">${[a,b].map(id=>{const p=FP(id);return `<div class="clock" id="clk${id}" style="--pc:${p.color}"><div class="cn">${esc(p.name)}</div><div class="ct" id="ct${id}">${S.floorTime.toFixed(1)}</div><div class="cbar"><i id="cb${id}"></i></div></div>`}).join('<div class="vsx">VS</div>')}</div>
+    <div class="card dcard"><div class="qmeta"><span class="cat" style="--cc:${CATS[cat].c}">${CATS[cat].e} ${CATS[cat].n}</span><span class="dturn" id="dturn"></span></div>
+      <div class="qtext dq" id="dq"></div><div class="qimg" id="dimg"></div><div class="answers" id="dans"></div>
+      <div class="lifelines"><button class="life" id="dpass">⏭️ تمرير (−3 ثوانٍ)</button></div></div></div>`;
+  $('#dpass').onclick=duelPass;
+  duelQ();let last=performance.now();clearInterval(floorInt);let lastSec=99;
+  floorInt=setInterval(()=>{if(!D||D.over)return;const now=performance.now(),dt=(now-last)/1000;last=now;if(D.locked)return;
+    D.time[D.turn]=Math.max(0,D.time[D.turn]-dt);drawClocks();
+    const cs=Math.ceil(D.time[D.turn]);if(cs!==lastSec){lastSec=cs;if(cs<=5&&cs>0){SFX.tick();Music.tense(true)}else Music.tense(false)}
+    if(D.time[D.turn]<=0)duelEnd(D.turn)},50);
+}
+function drawClocks(){[D.a,D.b].forEach(id=>{const t=D.time[id],el=$('#ct'+id);if(!el)return;el.textContent=t.toFixed(1);$('#cb'+id).style.width=(t/S.floorTime*100)+'%';
+  const c=$('#clk'+id);c.classList.toggle('on',D.turn===id);c.classList.toggle('low',D.turn===id&&t<=5)})}
+function duelQ(){
+  const F=G.floor;let q=D.qs.shift();if(!q){D.qs=shuffle(F.pool.filter(x=>!F.usedIds.has(x.id)));q=D.qs.shift()||F.pool[Math.floor(Math.random()*F.pool.length)]}
+  F.usedIds.add(q.id);markUsed(q);D.q=q;D.opts=shuffle(q.o.map((o,i)=>({text:o,ok:i===0})));D.locked=false;
+  const p=FP(D.turn);$('#dturn').innerHTML=`<span class="pill" style="--tc:${p.color}">🎤 ${esc(p.name)}</span>`;
+  $('#dq').textContent=q.q;imgInto($('#dimg'),q);
+  $('#dans').innerHTML=D.opts.map((o,i)=>`<button class="ans" style="animation-delay:${i*50}ms" data-i="${i}"><span class="k">${LETTERS[i]}</span><span>${esc(o.text)}</span></button>`).join('');
+  $$('#dans .ans').forEach(b=>b.onclick=()=>duelAns(+b.dataset.i));drawClocks();
+}
+function duelAns(i){
+  if(!D||D.over||D.locked)return;const b=$(`#dans .ans[data-i="${i}"]`);if(!b||b.disabled)return;
+  if(D.opts[i].ok){D.locked=true;b.classList.add('right');tone(1047,.12,'triangle',.12);bell(1568,.4,.06,.05);vib(30);FP(D.turn).streak=(FP(D.turn).streak||0)+1;
+    setTimeout(()=>{if(D.over)return;D.turn=D.turn===D.a?D.b:D.a;SFX.whoosh();duelQ()},380)}
+  else{b.classList.add('wrong');b.disabled=true;tone(160,.18,'square',.08,0,{lp:900});vib(60)}
+}
+function duelPass(){if(!D||D.over||D.locked)return;D.time[D.turn]=Math.max(0,D.time[D.turn]-3);SFX.tock();floatPts('-3',$('#ct'+D.turn),'#ff6b8a');
+  const right=D.opts.findIndex(o=>o.ok);$(`#dans .ans[data-i="${right}"]`).classList.add('right');D.locked=true;
+  setTimeout(()=>{if(D.over)return;if(D.time[D.turn]<=0)return duelEnd(D.turn);duelQ()},600)}
+function duelEnd(loser){
+  if(!D||D.over)return;D.over=true;clearInterval(floorInt);Music.tense(false);SFX.timeup();
+  const F=G.floor,winner=loser===D.a?D.b:D.a,W=FP(winner),L=FP(loser);
+  F.cells.forEach(x=>{if(x.owner===loser)x.owner=winner});L.alive=false;L.out=F.elim.length+1;F.elim.push(loser);W.wins++;G.num++;
+  setTimeout(()=>{SFX.cheer();confetti(W.color,120);
+    overlay(W.color,`<div class="big">🏆</div><h3>فاز ${esc(W.name)}!</h3><p>وانتزع أرض ${esc(L.name)} — يملك الآن ${F.cells.filter(x=>x.owner===winner).length} مربعات</p>`,2600,SFX.ok,()=>{
+      floorScore();const alive=F.P.filter(p=>p.alive);if(alive.length<=1)return floorEnd();
+      renderFloor({hi:winner,hint:`<span class="pill" style="--tc:${W.color}">🏆 ${esc(W.name)}</span> هل يواصل التحدي؟`,
+        actions:`<button class="btn btn-gold" id="again1">⚔️ ${esc(W.name)} يتحدى من جديد</button><button class="btn btn-ghost" id="spin1">🎲 اختيار متحدٍّ عشوائي</button>`,
+        bind:()=>{$('#again1').onclick=()=>{SFX.click();floorChoose(winner)};$('#spin1').onclick=()=>{SFX.click();floorSpin()}}})})},900);
+}
+document.addEventListener('keydown',e=>{if(!D||D.over||!G||G.mode!=='floor'||document.querySelector('.modal'))return;const map={'1':0,'2':1,'3':2,'4':3,'١':0,'٢':1,'٣':2,'٤':3};
+  if(e.key in map){e.preventDefault();duelAns(map[e.key])}else if(e.key===' '||e.key.toLowerCase()==='p'){e.preventDefault();duelPass()}});
+function floorEnd(){
+  clearInterval(floorInt);if(D)D.over=true;D=null;Music.stop();
+  const F=G.floor;floorScore();
+  const rank=[...F.P].sort((x,y)=>(y.alive-x.alive)||(y.out-x.out));const champ=rank[0];
+  const owned=id=>F.cells.filter(x=>x.owner===id).length;
+  const [A,B]=G.teams,win=A.score===B.score?-1:(A.score>B.score?0:1);
+  $('#results').innerHTML=`<div class="results"><div class="trophy">👑</div><h2>${F.P.filter(p=>p.alive).length===1?'بطل حرب المربعات: '+esc(champ.name):'انتهت حرب المربعات'}</h2>
+   <div class="awards"><div class="mvp">${win<0?'🤝 تعادل الفريقان في عدد المربعات':'🏆 الفريق الفائز: '+esc(G.teams[win].name)+' ('+G.teams[win].score+' مربعات)'}</div></div>
+   <div class="card floor-rank">${rank.map((p,i)=>`<div style="--pc:${p.color}"><span class="rk">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</span><span class="dot"></span><b>${esc(p.name)}</b><small>${esc(G.teams[p.team].name)}</small><span class="st">🟦 ${owned(p.id)} · ⚔️ ${p.wins} فوز</span></div>`).join('')}</div>
+   <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><button class="btn btn-gold btn-lg" id="again">🔁 حرب جديدة</button><button class="btn btn-ghost btn-lg" id="toSetup">⚙️ تعديل اللاعبين والإعدادات</button></div></div>`;
+  show('results');SFX.win();confetti(champ.color);
+  $('#again').onclick=startGame;$('#toSetup').onclick=()=>{SFX.click();initSetup();show('setup')};
 }
 
 /* ========= تفاعل الجمهور ========= */

@@ -1,5 +1,5 @@
 // تحدّي العقول — عامل الخدمة: يجعل اللعبة تعمل دون اتصال بعد أول فتح
-const VERSION = 'v3000-1';
+const VERSION = 'v3000-2';
 const CORE = ['./', './index.html', './bank.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 self.addEventListener('install', e => {
