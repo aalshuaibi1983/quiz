@@ -1,5 +1,5 @@
 // تحدّي العقول — عامل الخدمة: يجعل اللعبة تعمل دون اتصال بعد أول فتح
-const VERSION = 'v3000-3';
+const VERSION = 'v3000-4';
 const CORE = ['./', './index.html', './bank.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 self.addEventListener('install', e => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin) return;
   // ملفات اللعبة: من الشبكة أولًا للحصول على التحديثات، ثم من الذاكرة عند انقطاع الاتصال
-  e.respondWith(fetch(req).then(res => {
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
     return res;
   }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));

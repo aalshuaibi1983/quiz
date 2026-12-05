@@ -510,7 +510,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان.</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 3.4</div>
 
 <script src="bank.js"></script>
 <script>
@@ -729,7 +729,10 @@ function confirmBox(title,msg,okText,onOk){const m=document.createElement('div')
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let deferredPrompt=null;
-if('serviceWorker' in navigator&&hostOk&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&hostOk&&location.protocol==='https:'){
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{}));
+}
 function showInstallBtns(){if(standalone())return;$('#btnInstall').classList.remove('hidden');$('#installLock').classList.remove('hidden')}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstallBtns()});
 addEventListener('appinstalled',()=>{deferredPrompt=null;$('#btnInstall').classList.add('hidden');$('#installLock').classList.add('hidden');toast('✅ تم تثبيت التطبيق على جوالك')});
