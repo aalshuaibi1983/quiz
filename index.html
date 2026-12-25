@@ -412,6 +412,11 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .life.on{border-color:#7fd3ff;background:rgba(127,211,255,.2)}
 .life.quit{border-color:rgba(255,255,255,.4)}
 @media (max-width:820px){.climb{grid-template-columns:1fr}.ladder{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center;order:-1}.lad-top{display:none}.rung{padding:4px 6px;gap:4px}.rung .lv{font-size:.95rem}.rung .tag,.rung .me{display:none}}
+.board.rows{gap:8px}
+.board.rows .colh{min-height:58px;flex-direction:row;gap:8px;justify-content:flex-start;padding:8px 12px}
+.board.rows .colh .e{font-size:1.3rem}
+.board.rows .tile{min-height:58px;font-size:1.6rem}
+@media (max-width:820px){.board.rows{gap:5px}.board.rows .colh{font-size:.75rem;min-height:48px;padding:6px}.board.rows .tile{min-height:48px;font-size:1.15rem}}
 @media print{body *{display:none!important}body::after{content:"الطباعة غير مسموحة";display:block!important}}
 @media (max-width:820px){
   .teams{grid-template-columns:1fr}.vs{text-align:center;font-size:1.8rem}
@@ -486,7 +491,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
       </div>
       <div class="card">
         <div class="opt-row" id="rowCount"><div class="lbl">🔢 عدد الأسئلة لكل فريق</div><div class="seg" data-k="perTeam"><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="20">20</button></div></div>
-        <div class="opt-row hidden" id="rowBoard"><div class="lbl">🎯 عدد الأسئلة لكل خانة قيمة <small>(حتى 6 فئات)</small></div><div class="seg" data-k="boardRows"><button data-v="1">مرة</button><button data-v="2">مرتين</button></div></div>
+        <div class="opt-row hidden" id="rowBoard"><div class="lbl">🎯 عدد الأسئلة لكل خانة قيمة <small>(بعدد الفئات المختارة)</small></div><div class="seg" data-k="boardRows"><button data-v="1">مرة</button><button data-v="2">مرتين</button></div></div>
         <div class="opt-row hidden" id="rowFloor"><div class="lbl">⏳ رصيد الوقت لكل لاعب في المبارزة</div><div class="seg" data-k="floorTime"><button data-v="30">30ث</button><button data-v="45">45ث</button><button data-v="60">60ث</button></div></div>
         <div class="opt-row" id="rowTimer"><div class="lbl">⏱️ وقت الإجابة</div><div class="seg" data-k="timer"><button data-v="15">15ث</button><button data-v="30">30ث</button><button data-v="45">45ث</button><button data-v="60">60ث</button><button data-v="0">بلا</button></div></div>
         <div class="opt-row"><div class="lbl">🧩 نوع الأسئلة</div><div class="seg" data-k="types"><button data-v="all">الكل</button><button data-v="mc">4 خيارات</button><button data-v="tf">صح / خطأ</button></div></div>
@@ -530,7 +535,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 3.5</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 3.6</div>
 
 <script src="bank.js"></script>
 <script>
@@ -840,13 +845,12 @@ function initSetup(){
   $$('#modes .mode').forEach(b=>{b.classList.toggle('on',b.dataset.mode===S.mode);b.onclick=()=>{S.mode=b.dataset.mode;save();SFX.click();initSetup()}});
   $('#rowCount').classList.toggle('hidden',S.mode==='board');$('#rowBoard').classList.toggle('hidden',S.mode!=='board');$('#rowDiff').classList.toggle('hidden',S.mode==='board');$('#rowSteal').classList.toggle('hidden',S.mode==='buzzer'||S.mode==='floor'||S.mode==='climb');const fl=S.mode==='floor',cl=S.mode==='climb';$('#rowFloor').classList.toggle('hidden',!fl);$('#rowTimer').classList.toggle('hidden',fl);if(fl||cl){$('#rowCount').classList.add('hidden');$('#rowDiff').classList.add('hidden')}
   $('#vol').value=volume;$('#vol').oninput=e=>setVolume(+e.target.value);$('#vol').onchange=()=>SFX.ok();
-  if(S.mode==='board'&&S.cats.length>6)S.cats=S.cats.slice(0,6);
   renderTeam(0);renderTeam(1);
   const isC=S.mode==='climb',isF=S.mode==='floor'||isC;$('#teamsBox').classList.toggle('hidden',isC||(isF&&!S.floorTeams));$('#teamsBox').classList.toggle('floor-mode',isF);$('#floorPlayers').classList.toggle('hidden',!isF);if(isF)renderFloorPlayers();
   const counts={};BANK.forEach(q=>counts[q.c]=(counts[q.c]||0)+1);
   $('#cats').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip ${S.cats.includes(k)?'on':''}" data-c="${k}" style="--cc:${v.c}">${v.e} ${v.n} <i>${counts[k]||0}</i></button>`).join('');
-  $$('#cats .chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(S.cats.includes(c)){if(S.cats.length>1)S.cats=S.cats.filter(x=>x!==c)}else{if(S.mode==='board'&&S.cats.length>=6){toast('لوحة التحدي تتسع لـ 6 فئات كحد أقصى');return}S.cats.push(c)}save();SFX.click();initSetup()});
-  $('#allCats').onclick=()=>{S.cats=S.mode==='board'?Object.keys(CATS).slice(0,6):Object.keys(CATS);save();initSetup()};
+  $$('#cats .chip').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(S.cats.includes(c)){if(S.cats.length>1)S.cats=S.cats.filter(x=>x!==c)}else{S.cats.push(c)}save();SFX.click();initSetup()});
+  $('#allCats').onclick=()=>{S.cats=Object.keys(CATS);save();initSetup()};
   $('#catHint').textContent=`(${S.cats.length} محددة)`;
   $$('.seg').forEach(seg=>{const k=seg.dataset.k;seg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',String(S[k])===b.dataset.v);b.onclick=()=>{S[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;save();SFX.click();initSetup()}})});
   $$('.switch').forEach(sw=>{const k=sw.dataset.k;sw.classList.toggle('on',!!S[k]);sw.onclick=()=>{S[k]=!S[k];save();SFX.click();initSetup()}});
@@ -945,7 +949,7 @@ function startGame(){
     G.queue=order.slice(0,n);G.spare=order.slice(n);G.total=n;
     G.golden=new Set(S.golden?shuffle([...Array(n).keys()].filter(x=>x>=2&&!(S.final&&x>=n-2))).slice(0,Math.max(1,Math.round(n/7))):[]);
   }else{
-    const cats=S.cats.slice(0,6),rows=[];
+    const cats=[...S.cats],rows=[];
     for(let r=0;r<S.boardRows;r++)for(const d of [1,2,3])rows.push(d);
     G.board={cats,rows,cells:{}};G.total=cats.length*rows.length;G.pool=pool;G.spare=[];
     const keys=[];rows.forEach((d,r)=>cats.forEach(c=>keys.push(c+'_'+r)));
@@ -1001,8 +1005,10 @@ function renderBoard(){
   $('#qView').classList.add('hidden');const bv=$('#boardView');bv.classList.remove('hidden');
   const {cats,rows,cells}=G.board;const t=G.teams[G.cur];renderScore();
   bv.innerHTML=`<div class="board-hint"><span class="pill" style="--tc:${t.color}">${ic(t.icon)} ${esc(t.name)}</span> اختر سؤالًا — يجيب: <span class="pill player">🎤 ${esc(playerOf(t))}</span>${G.goldenTiles.size?'<br><small style="color:var(--muted)">⭐ بعض الخانات ذهبية مخفية بنقاط مضاعفة!</small>':''}</div>
-  <div class="board" style="grid-template-columns:repeat(${cats.length},1fr)">${cats.map(c=>`<div class="colh" style="--cc:${CATS[c].c}"><span class="e">${CATS[c].e}</span>${CATS[c].n}</div>`).join('')}
-  ${rows.map((d,r)=>cats.map((c,ci)=>{const key=c+'_'+r,u=cells[key];return `<button class="tile ${u?'used-'+u:''}" style="animation-delay:${(r*cats.length+ci)*25}ms" data-k="${key}" data-c="${c}" data-d="${d}" ${u?'disabled':''}>${u?(u==='x'?'—':(u==='a'?ic(G.teams[0].icon):ic(G.teams[1].icon))):PTS(d)}</button>`}).join('')).join('')}</div>`;
+  ${(()=>{const tile=(c,r,d,k)=>{const key=c+'_'+r,u=cells[key];return `<button class="tile ${u?'used-'+u:''}" style="animation-delay:${k*20}ms" data-k="${key}" data-c="${c}" data-d="${d}" ${u?'disabled':''}>${u?(u==='x'?'—':(u==='a'?ic(G.teams[0].icon):ic(G.teams[1].icon))):PTS(d)}</button>`};
+    const head=c=>`<div class="colh" style="--cc:${CATS[c].c}"><span class="e">${CATS[c].e}</span>${CATS[c].n}</div>`;
+    if(cats.length<=6)return `<div class="board" style="grid-template-columns:repeat(${cats.length},1fr)">${cats.map(head).join('')}${rows.map((d,r)=>cats.map((c,ci)=>tile(c,r,d,r*cats.length+ci)).join('')).join('')}</div>`;
+    return `<div class="board rows" style="grid-template-columns:minmax(110px,1.3fr) repeat(${rows.length},1fr)">${cats.map((c,ci)=>head(c)+rows.map((d,r)=>tile(c,r,d,ci*rows.length+r)).join('')).join('')}</div>`})()}`;
   bv.querySelectorAll('.tile:not([disabled])').forEach(b=>{b.onmouseenter=()=>SFX.tock();b.onclick=()=>{
     SFX.click();const c=b.dataset.c,d=+b.dataset.d;
     let cand=G.pool.filter(q=>q.c===c&&q.d===d&&!G.usedIds?.has(q.id));
