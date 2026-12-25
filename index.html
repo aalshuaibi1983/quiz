@@ -66,7 +66,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .btn[disabled]{opacity:.45;pointer-events:none}
 
 /* lock */
-#lock{min-height:calc(100vh - 40px);display:grid;place-items:center}
+#lock{min-height:calc((100vh - 40px) / var(--tvz,1));display:grid;place-items:center}
 .lockbox{max-width:460px;width:100%;text-align:center;padding:34px 28px}
 .lockbox .logo{width:92px;height:92px;font-size:50px;border-radius:28px;margin:0 auto 18px;animation:float 4s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-8px) rotate(-3deg)}}
@@ -244,7 +244,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .emojis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
 .emojis button{font-size:28px;padding:8px;border-radius:12px;background:rgba(255,255,255,.06)}
 .emojis button:hover{background:rgba(255,255,255,.16)}
-.rules{max-width:760px!important;text-align:right!important;max-height:88vh;overflow:auto;padding:24px!important}
+.rules{max-width:760px!important;text-align:right!important;max-height:calc(88vh / var(--tvz,1));overflow:auto;padding:24px!important}
 .rules h3{text-align:center;font-size:2rem!important}
 .rules .sub{text-align:center;color:var(--muted);margin-bottom:16px}
 .rules section{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
@@ -317,7 +317,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .sc.turn .sc-crest{animation:float 2s ease-in-out infinite}
 .banner .big .crest{margin:0 auto}
 .res-crest{display:flex;justify-content:center;margin-bottom:4px}
-.picker{max-width:560px!important;max-height:90vh;overflow:auto}
+.picker{max-width:560px!important;max-height:calc(90vh / var(--tvz,1));overflow:auto}
 .picker .pv{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 14px;text-align:right}
 .picker .pv b{display:block;font-size:1.3rem}.picker .pv small{color:var(--muted)}
 .picker .shapes{display:flex;justify-content:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
@@ -459,7 +459,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .ledge.top{top:0}.ledge.bottom{bottom:0}
 .ledge.left,.ledge.right{top:30px;bottom:30px;width:9px;background:var(--ta);box-shadow:0 0 16px var(--ta)}
 .ledge.left{left:0}.ledge.right{right:0}
-.lboard{--hw:min(100px,calc((100vw - 90px)/5.6));--hh:calc(var(--hw)*1.1547)}
+.lboard{--hw:min(100px,calc((100vw / var(--tvz,1) - 90px)/5.6),calc((100vh / var(--tvz,1) - 420px)/4.9));--hh:calc(var(--hw)*1.1547)}
 .lrow{display:flex;gap:4px}
 .lrow+.lrow{margin-top:calc(var(--hh)*-0.25 + 4px)}
 .lrow.odd{padding-left:calc(var(--hw)/2 + 2px)}
@@ -490,6 +490,9 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .btn.lok{background:linear-gradient(135deg,#22d39a,#14a378);color:#fff;box-shadow:0 10px 26px rgba(34,211,154,.35)}
 .btn.lno{background:linear-gradient(135deg,#ff4d6d,#d9304f);color:#fff;box-shadow:0 10px 26px rgba(255,77,109,.3)}
 @media (max-width:820px){.lq{grid-template-columns:1fr}.lmini{order:2}.lmini .lboard{--hw:38px}.lbig{width:56px;height:56px;font-size:2.3rem}}
+/* وضع التلفزيون: تكبير تلقائي ليملأ الشاشات الكبيرة */
+.wrap,.banner .inner,.modal>.card,.reactions,.foot,.mini-banner{zoom:var(--tvz,1)}
+.tvhint{position:fixed;bottom:calc(44px * var(--tvz,1));left:50%;transform:translateX(-50%);z-index:35;padding:10px 20px;border-radius:999px;background:#fff;color:#08275a;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.4);zoom:var(--tvz,1);animation:fadeUp .4s}
 @media print{body *{display:none!important}body::after{content:"الطباعة غير مسموحة";display:block!important}}
 @media (max-width:820px){
   .teams{grid-template-columns:1fr}.vs{text-align:center;font-size:1.8rem}
@@ -611,7 +614,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 3.8</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 3.9</div>
 
 <script src="bank.js"></script>
 <script>
@@ -855,6 +858,13 @@ async function installApp(){
   document.body.appendChild(m);m.querySelector('button').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};
 }
 $('#btnInstall').onclick=installApp;$('#installLock').onclick=installApp;
+
+/* ========= وضع التلفزيون ========= */
+function tvFit(){const z=Math.min(innerWidth/1240,innerHeight/820);document.documentElement.style.setProperty('--tvz',z>1.08?Math.min(z,3.2).toFixed(3):1)}
+addEventListener('resize',tvFit);tvFit();
+(function tvHint(){if(innerWidth<1500||standalone())return;let shown=false;const show=()=>{if(shown||document.fullscreenElement||!document.documentElement.requestFullscreen)return;shown=true;
+  const h=document.createElement('button');h.className='tvhint';h.textContent='📺 اضغط هنا لعرض اللعبة على كامل الشاشة';h.onclick=()=>{document.documentElement.requestFullscreen?.();h.remove()};document.body.appendChild(h);setTimeout(()=>h.remove(),9000)};
+  setTimeout(show,1500)})();
 /* ========= التعليمات ========= */
 function showRules(){
   const m=document.createElement('div');m.className='modal';
@@ -901,7 +911,7 @@ function showRules(){
     <li><b>🔄 تبديل السؤال:</b> يُستبدل السؤال بسؤال آخر.</li>
     <li>تظهر الوسائل المتبقية لكل فريق تحت اسمه في لوحة النتائج.</li></ul></section>
   <section><h4>🎛️ للمقدّم</h4><ul>
-    <li>يُفضّل عرض المسابقة على شاشة كبيرة باستخدام زر <b>⛶ ملء الشاشة</b>.</li>
+    <li>يُفضّل عرض المسابقة على شاشة كبيرة باستخدام زر <b>⛶ ملء الشاشة</b>. على التلفزيون تكبر اللعبة تلقائيًا لتملأ الشاشة، وعند عرض الجوال على التلفزيون (Screen Mirroring) أدِر الجوال <b>أفقيًا</b> حتى لا تظهر أشرطة سوداء على الجانبين.</li>
     <li>يمكن الإجابة بلوحة المفاتيح: الأرقام <b>1 2 3 4</b> للإجابات بالترتيب، و<b>Enter</b> للانتقال للسؤال التالي.</li>
     <li><b>الجرس بلوحة المفاتيح:</b> الفريق الأول (يمين) مفتاح <b>L</b> أو <b>→</b>، والفريق الثاني (يسار) مفتاح <b>A</b> أو <b>←</b>. ويمكن الضغط على زر الجرس في الشاشة مباشرة.</li>
     <li><b>تفاعل الجمهور:</b> أزرار 👏 😂 😮 🔥 💔 في جانب الشاشة يضغطها الحضور للتشجيع.</li>
