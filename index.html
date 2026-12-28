@@ -461,7 +461,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .ledge.top{top:0}.ledge.bottom{bottom:0}
 .ledge.left,.ledge.right{top:30px;bottom:30px;width:9px;background:var(--ta);box-shadow:0 0 16px var(--ta)}
 .ledge.left{left:0}.ledge.right{right:0}
-.lboard{--hw:min(100px,calc((100vw / var(--tvz,1) - 90px)/5.6),calc((100vh / var(--tvz,1) - 420px)/4.9));--hh:calc(var(--hw)*1.1547)}
+.lboard{--hw:min(96px,calc((100vw / var(--tvz,1) - 118px)/5.9),calc((100vh / var(--tvz,1) - 430px)/5));--hh:calc(var(--hw)*1.1547)}
 .lrow{display:flex;gap:4px}
 .lrow+.lrow{margin-top:calc(var(--hh)*-0.25 + 4px)}
 .lrow.odd{padding-left:calc(var(--hw)/2 + 2px)}
@@ -492,6 +492,14 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .btn.lok{background:linear-gradient(135deg,#22d39a,#14a378);color:#fff;box-shadow:0 10px 26px rgba(34,211,154,.35)}
 .btn.lno{background:linear-gradient(135deg,#ff4d6d,#d9304f);color:#fff;box-shadow:0 10px 26px rgba(255,77,109,.3)}
 @media (max-width:820px){.lq{grid-template-columns:1fr}.lmini{order:2}.lmini .lboard{--hw:38px}.lbig{width:56px;height:56px;font-size:2.3rem}}
+/* 5.4: منع انزياح شاشة الحروف أفقيًا وضمان ظهور السؤال كاملًا */
+#game,#lettersView{overflow-x:clip}
+.lwrap{overflow:hidden}
+.lboard{margin-inline:auto}
+.lq{min-width:0}
+.lq .lcard{min-width:0}
+.lmini{justify-self:center;max-width:100%}
+.pbuzz{box-sizing:border-box}
 /* وضع التلفزيون: تكبير تلقائي ليملأ الشاشات الكبيرة */
 .wrap,.banner .inner,.modal>.card,.reactions,.foot,.mini-banner{zoom:var(--tvz,1)}
 .tvhint{position:fixed;bottom:calc(44px * var(--tvz,1));left:50%;transform:translateX(-50%);z-index:35;padding:10px 20px;border-radius:999px;background:#fff;color:#08275a;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.4);zoom:var(--tvz,1);animation:fadeUp .4s}
@@ -726,6 +734,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
         <div class="opt-row" id="rowDiff"><div class="lbl">📈 الصعوبة</div><div class="seg" data-k="diff"><button data-v="0">منوّعة</button><button data-v="1">سهلة</button><button data-v="2">متوسطة</button><button data-v="3">صعبة</button></div></div>
         <div class="toggle" id="rowSteal"><span>🦅 فرصة السرقة للفريق الآخر عند الخطأ</span><button class="switch" data-k="steal"></button></div>
         <div class="toggle hidden" id="rowPhoneBuzz"><span>📱 جرس الجوالات — غرفة لحظية يضغط منها اللاعبون</span><button class="switch" data-k="phoneBuzz"></button></div>
+        <div class="toggle hidden" id="rowBuzzRoom"><span>🔑 رمز غرفة جرس ثابت (اختياري — اتركه فارغًا لرمز جديد كل مباراة)</span><input class="field" id="buzzRoom" maxlength="8" style="width:140px;text-align:center;text-transform:uppercase;letter-spacing:2px" placeholder="مثال: MAJLIS1"></div>
         <div class="toggle"><span>🖼️ تضمين أسئلة الصور</span><button class="switch" data-k="images"></button></div>
         <div class="toggle"><span>⭐ أسئلة ذهبية مفاجئة بنقاط مضاعفة</span><button class="switch" data-k="golden"></button></div>
         <div class="toggle"><span>🔥 جولة حاسمة: آخر سؤالين ×2</span><button class="switch" data-k="final"></button></div>
@@ -768,7 +777,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.3.1</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.4</div>
 
 <script src="bank.js"></script>
 <script>
@@ -1120,7 +1129,7 @@ function showRules(){
 }
 $('#btnRules').onclick=showRules;$('#rulesBtn').onclick=showRules;
 /* ========= الإعداد ========= */
-const DEF={soundPack:'tv',phoneBuzz:false,soloName:'',tCount:4,tNames:['','','','','','','',''],floorTime:45,floorTeams:false,floorPlayers:[{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1},{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1}],mode:'classic',perTeam:10,boardRows:1,timer:30,types:'all',diff:0,steal:true,images:true,golden:true,final:true,cats:Object.keys(CATS),
+const DEF={soundPack:'tv',phoneBuzz:false,buzzRoom:'',soloName:'',tCount:4,tNames:['','','','','','','',''],floorTime:45,floorTeams:false,floorPlayers:[{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1},{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1}],mode:'classic',perTeam:10,boardRows:1,timer:30,types:'all',diff:0,steal:true,images:true,golden:true,final:true,cats:Object.keys(CATS),
   teams:[{name:'الصقور',color:COLORS[0],icon:'🦅',members:['','']},{name:'الأسود',color:COLORS[1],icon:'🦁',members:['','']}]};
 let S=Object.assign(structuredClone(DEF),store.get('setup',{}));
 soundPack=S.soundPack||'tv';
@@ -1136,7 +1145,9 @@ function initSetup(){
   registerExtraCats();
   $$('#modes .mode').forEach(b=>{b.classList.toggle('on',b.dataset.mode===S.mode);b.onclick=()=>{S.mode=b.dataset.mode;save();SFX.click();initSetup()}});
   $('#rowCount').classList.toggle('hidden',S.mode==='board');$('#rowBoard').classList.toggle('hidden',S.mode!=='board');$('#rowDiff').classList.toggle('hidden',S.mode==='board');$('#rowSteal').classList.toggle('hidden',S.mode==='buzzer'||S.mode==='floor'||S.mode==='climb');const fl=S.mode==='floor',cl=S.mode==='climb'||S.mode==='letters';if(S.mode==='letters')$('#rowSteal').classList.add('hidden');$('#rowFloor').classList.toggle('hidden',!fl);$('#rowTimer').classList.toggle('hidden',fl);if(fl||cl){$('#rowCount').classList.add('hidden');$('#rowDiff').classList.add('hidden')}
-  $('#rowPhoneBuzz').classList.toggle('hidden',S.mode!=='buzzer');
+  $('#rowPhoneBuzz').classList.toggle('hidden',!['buzzer','letters'].includes(S.mode));
+  $('#rowBuzzRoom').classList.toggle('hidden',!['buzzer','letters'].includes(S.mode)||!S.phoneBuzz);
+  const brEl=$('#buzzRoom');if(brEl){brEl.value=S.buzzRoom||'';brEl.oninput=e=>{S.buzzRoom=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);e.target.value=S.buzzRoom;save()}}
   const isSolo=S.mode==='solo',isT=S.mode==='tourney';
   if(isSolo||isT){$('#rowSteal').classList.add('hidden');$('#rowCount').classList.remove('hidden');$('#rowDiff').classList.remove('hidden')}
   $('#soloBox').classList.toggle('hidden',!isSolo);$('#tourneyBox').classList.toggle('hidden',!isT);
@@ -1277,7 +1288,7 @@ function startGame(){
     G.goldenTiles=new Set(S.golden?shuffle(keys).slice(0,Math.max(1,Math.round(keys.length/9))):[]);
   }
   SFX.start();Music.tense(false);Music.start();show('game');renderScore();
-  if(G.mode==='buzzer')startPhoneBuzz();
+  if(G.mode==='buzzer'||G.mode==='letters')startPhoneBuzz();
   if(G.mode==='board')setTimeout(renderBoard,300);else setTimeout(nextRound,900);
 }
 const MODE_NAME={classic:'الجولات السريعة',buzzer:'جرس السرعة',board:'لوحة التحدي'};
@@ -1793,6 +1804,7 @@ function startLetters(teams){
   G={teams,mode:'letters',cur:-1,num:0,total:0,disp:[0,0],letters:{pool,wins:[0,0],round:0,used:new Set()}};
   SFX.start();Music.tense(false);Music.start();show('game');
   ['#qView','#boardView','#floorView','#climbView'].forEach(x=>$(x).classList.add('hidden'));$('#lettersView').classList.remove('hidden');
+  startPhoneBuzz();
   lettersNewBoard();
 }
 function lettersNewBoard(){
@@ -1815,8 +1827,8 @@ function hexBoardHTML(sel){
   return `<div class="lwrap" style="--ta:${A.color};--tb:${B.color}"><div class="ledge top"></div><div class="ledge bottom"></div><div class="ledge left"></div><div class="ledge right"></div><div class="lboard" dir="ltr">${rows}</div></div>`;
 }
 function lettersBoard(){
-  LT=null;const L=G.letters,t=G.teams[L.picker];lettersScore();
-  $('#lettersView').innerHTML=`<div class="board-hint"><span class="pill" style="--tc:${t.color}">${ic(t.icon)} ${esc(t.name)}</span> اختر حرفًا من اللوحة</div>${hexBoardHTML()}
+  LT=null;const L=G.letters,t=G.teams[L.picker];lettersScore();pbState('idle');
+  $('#lettersView').innerHTML=`${PB?`<div class="pbuzz" id="pbuzz">${pbBarHTML()}</div>`:''}<div class="board-hint"><span class="pill" style="--tc:${t.color}">${ic(t.icon)} ${esc(t.name)}</span> اختر حرفًا من اللوحة</div>${hexBoardHTML()}
    <div class="lhelp"><span style="--tc:${G.teams[0].color}">● ${esc(G.teams[0].name)}: يصل بين اليمين واليسار</span><span style="--tc:${G.teams[1].color}">● ${esc(G.teams[1].name)}: يصل بين الأعلى والأسفل</span></div>`;
   $$('#lettersView .hex').forEach(b=>{const x=L.cells[+b.dataset.i];if(x.owner<0){b.onmouseenter=()=>SFX.tock();b.onclick=()=>{SFX.click();lettersAsk(x)}}else b.disabled=true});
 }
@@ -1824,7 +1836,7 @@ function lettersAsk(cell,tries=0){
   const L=G.letters;let cand=(L.pool[cell.l]||[]).filter(q=>!L.used.has(q.id));if(!cand.length)cand=L.pool[cell.l];
   const [q]=takeFresh(cand,1);L.used.add(q.id);markUsed(q);
   LT={cell,q,phase:'buzz',tried:new Set(),tries,team:-1};
-  $('#lettersView').innerHTML=`<div class="lq">
+  $('#lettersView').innerHTML=`${PB?`<div class="pbuzz" id="pbuzz">${pbBarHTML()}</div>`:''}<div class="lq">
     <div class="lmini">${hexBoardHTML(cell.i)}</div>
     <div class="card lcard"><div class="qmeta"><span class="cat" style="--cc:${CATS[q.c].c}">${CATS[q.c].e} ${CATS[q.c].n}</span><div class="timer" id="lTimer"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="lfg" cx="50" cy="50" r="44" stroke-dasharray="276.46"/></svg><div class="t" id="lnum"></div></div><span class="lbig">${cell.l}</span></div>
       <div class="lhint">الإجابة تبدأ بحرف «<b>${cell.l}</b>»</div>
@@ -1835,7 +1847,7 @@ function lettersAsk(cell,tries=0){
 }
 function lettersBuzzUI(){
   const [A,B]=G.teams,others=[0,1].filter(t=>!LT.tried.has(t));
-  LT.phase='buzz';$('#lCtl').innerHTML=`<div class="buzzers">${others.map(t=>{const T=G.teams[t];return `<button class="buzz" data-t="${t}" style="--tc:${T.color}"><span class="bi">🔔</span>${ic(T.icon)} ${esc(T.name)}<small>مفتاح ${t===0?'L أو →':'A أو ←'}</small></button>`}).join('')}</div>
+  LT.phase='buzz';pbState('buzz');$('#lCtl').innerHTML=`<div class="buzzers">${others.map(t=>{const T=G.teams[t];return `<button class="buzz" data-t="${t}" style="--tc:${T.color}"><span class="bi">🔔</span>${ic(T.icon)} ${esc(T.name)}<small>مفتاح ${t===0?'L أو →':'A أو ←'}</small></button>`}).join('')}</div>
     <div class="lifelines"><button class="life" id="lReveal">👁️ إظهار الإجابة للمقدّم</button></div>`;
   $$('#lCtl .buzz').forEach(b=>b.onpointerdown=e=>{e.preventDefault();lettersBuzz(+b.dataset.t)});
   $('#lReveal').onclick=()=>lettersShow();
@@ -1850,7 +1862,7 @@ function lettersTimer(sec,onEnd){
 }
 function lettersBuzz(t){
   if(!LT||LT.phase!=='buzz'||LT.tried.has(t))return;clearInterval(ltInt);Music.tense(false);
-  LT.phase='judge';LT.team=t;const T=G.teams[t];SFX['buzz'+t]();flash(T.color);vib(120);
+  LT.phase='judge';LT.team=t;const T=G.teams[t];pbState('answer',{by:T.name});SFX['buzz'+t]();flash(T.color);vib(120);
   $('#lCtl').innerHTML=`<div class="ljudge"><div class="pill" style="--tc:${T.color}">🔔 ${ic(T.icon)} ${esc(T.name)} يجيب الآن</div>
     <div class="row"><button class="btn lok" id="lOk">✔️ إجابة صحيحة</button><button class="btn lno" id="lNo">✖️ إجابة خاطئة</button></div>
     <button class="life" id="lReveal">👁️ إظهار الإجابة للمقدّم</button></div>`;
@@ -1870,7 +1882,7 @@ function lettersJudge(ok,why){
   lettersMiss(why||'❌ أخطأ الفريقان');
 }
 function lettersMiss(msg){
-  LT.phase='done';lettersShow();setTimeout(()=>SFX.aww(),200);
+  LT.phase='done';pbState('idle');lettersShow();setTimeout(()=>SFX.aww(),200);
   $('#lCtl').innerHTML=`<div class="feedback no"><div>${esc(msg)}</div><div class="row"><button class="btn btn-gold" id="lAgain">🔁 سؤال آخر بحرف «${LT.cell.l}»</button><button class="btn btn-ghost" id="lBack">↩️ العودة إلى اللوحة</button></div></div>`;
   $('#lAgain').onclick=()=>{SFX.click();lettersAsk(LT.cell,LT.tries+1)};$('#lBack').onclick=()=>{SFX.click();lettersBoard()};
 }
@@ -2156,17 +2168,18 @@ function tourneyAdvance(){
 let PB=null;
 function pbLoad(){return new Promise((res,rej)=>{if(window.mqtt)return res();const s=document.createElement('script');s.src='https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function startPhoneBuzz(){
-  if(PB||!S.phoneBuzz||G.mode!=='buzzer')return;
-  const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const code=Array.from({length:6},()=>CH[Math.floor(Math.random()*CH.length)]).join('');
+  if(PB||!S.phoneBuzz||!['buzzer','letters'].includes(G.mode))return;
+  const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const fixed=(S.buzzRoom||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);const code=fixed.length>=4?fixed:Array.from({length:6},()=>CH[Math.floor(Math.random()*CH.length)]).join('');
   PB={code,ready:false};
   try{await pbLoad();
     const cl=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'tahadi-host-'+code+'-'+Math.random().toString(36).slice(2,8),reconnectPeriod:3000});
     PB.client=cl;
     cl.on('connect',()=>{PB.ready=true;cl.subscribe('tahadi/buzz/'+code+'/press');pbState('idle');const b=$('#pbuzz');if(b)b.innerHTML=pbBarHTML()});
-    cl.on('message',(tp,pl)=>{try{const m=JSON.parse(pl.toString());if(Q&&!Q.done&&Q.phase==='buzz'&&(m.team===0||m.team===1)){toast('📱 '+(m.name||'لاعب')+' ضغط الجرس من جواله','ok');buzz(m.team)}}catch{}});
+    cl.on('message',(tp,pl)=>{try{const m=JSON.parse(pl.toString());if(!(m.team===0||m.team===1))return;if(G.mode==='letters'){if(LT&&LT.phase==='buzz'&&!LT.tried.has(m.team)){toast('📱 '+(m.name||'لاعب')+' ضغط الجرس من جواله','ok');lettersBuzz(m.team)}}else if(Q&&!Q.done&&Q.phase==='buzz'){toast('📱 '+(m.name||'لاعب')+' ضغط الجرس من جواله','ok');buzz(m.team)}}catch{}});
   }catch{PB=null;toast('تعذّر تشغيل جرس الجوالات — الجرس على الشاشة يعمل كالمعتاد','err')}
 }
-function pbBarHTML(){return `📱 جرس الجوالات — الغرفة <code>${PB.code}</code> <small>من جوالك افتح رابط البوابة نفسه وأضف في آخره <b>?buzz=${PB.code}</b> ثم اختر فريقك واضغط الجرس</small>${PB.ready?'':' <small>(جارٍ الاتصال…)</small>'}`}
+function pbJoinURL(){return location.origin+location.pathname+'?buzz='+PB.code}
+function pbBarHTML(){const u=pbJoinURL();return `📱 جرس الجوالات — الغرفة <code>${PB.code}</code> <img alt="رمز QR للانضمام" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=8&data=${encodeURIComponent(u)}" style="width:78px;height:78px;border-radius:10px;background:#fff;flex:none"> <a href="https://wa.me/?text=${encodeURIComponent('🔔 ادخل جرس مسابقة «تحدي العقول» من جوالك — اختر فريقك واضغط الجرس: '+u)}" target="_blank" rel="noopener" style="background:#22c55e;color:#fff;padding:9px 15px;border-radius:11px;text-decoration:none;flex:none">💬 إرسال الرابط واتساب</a> <small>امسح رمز QR بكاميرا جوالك أو افتح الرابط المرسل، ثم اختر فريقك واضغط الجرس</small>${PB.ready?'':' <small>(جارٍ الاتصال…)</small>'}`}
 function pbState(phase,extra){if(!PB||!PB.client||!G)return;try{PB.client.publish('tahadi/buzz/'+PB.code+'/state',JSON.stringify({a:{n:G.teams[0].name,c:G.teams[0].color},b:{n:G.teams[1].name,c:G.teams[1].color},phase,...(extra||{})}),{retain:true})}catch{}}
 function initBuzzClient(code){
   ['lock','setup','game','results'].forEach(s=>$('#'+s)?.classList.add('hidden'));$('#topbar')?.classList.add('hidden');$('#reactions')?.classList.add('hidden');
