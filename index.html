@@ -779,7 +779,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.5</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.5.1</div>
 
 <script src="bank.js"></script>
 <script>
@@ -2180,8 +2180,8 @@ async function startPhoneBuzz(){
   try{await pbLoad();
     const cl=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'tahadi-host-'+code+'-'+Math.random().toString(36).slice(2,8),reconnectPeriod:3000});
     PB.client=cl;
-    cl.on('connect',()=>{PB.ready=true;cl.subscribe('tahadi/buzz/'+code+'/press');pbState(G?'idle':'lobby');const b=$('#pbuzz');if(b)b.innerHTML=pbBarHTML()});
-    cl.on('message',(tp,pl)=>{try{const m=JSON.parse(pl.toString());if(!(m.team===0||m.team===1))return;if(G.mode==='letters'){if(LT&&LT.phase==='buzz'&&!LT.tried.has(m.team)){toast('📱 '+(m.name||'لاعب')+' ضغط الجرس من جواله','ok');lettersBuzz(m.team)}}else if(Q&&!Q.done&&Q.phase==='buzz'){toast('📱 '+(m.name||'لاعب')+' ضغط الجرس من جواله','ok');buzz(m.team)}}catch{}});
+    cl.on('connect',()=>{PB.ready=true;cl.subscribe('tahadi/buzz/'+code+'/press');cl.subscribe('tahadi/buzz/'+code+'/sync');pbState(G?'idle':'lobby');const b=$('#pbuzz');if(b)b.innerHTML=pbBarHTML();clearInterval(PB.hb);PB.hb=setInterval(()=>{if(PB&&PB.client&&PB.phase)pbState(PB.phase,PB.extra)},6000)});
+    cl.on('message',(tp,pl)=>{try{if(tp.endsWith('/sync')){pbState(PB.phase||(G?'idle':'lobby'),PB.extra);return}const m=JSON.parse(pl.toString());if(!(m.team===0||m.team===1))return;if(G.mode==='letters'){if(LT&&LT.phase==='buzz'&&!LT.tried.has(m.team)){toast('📱 '+(m.name||'لاعب')+' ضغط الجرس من جواله','ok');lettersBuzz(m.team)}}else if(Q&&!Q.done&&Q.phase==='buzz'){toast('📱 '+(m.name||'لاعب')+' ضغط الجرس من جواله','ok');buzz(m.team)}}catch{}});
   }catch{PB=null;toast('تعذّر تشغيل جرس الجوالات — الجرس على الشاشة يعمل كالمعتاد','err')}
 }
 async function openBuzzLobby(){
@@ -2194,7 +2194,7 @@ async function openBuzzLobby(){
 }
 function pbJoinURL(){return location.origin+location.pathname+'?buzz='+PB.code}
 function pbBarHTML(){const u=pbJoinURL();return `📱 جرس الجوالات — الغرفة <code>${PB.code}</code> <img alt="رمز QR للانضمام" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=8&data=${encodeURIComponent(u)}" style="width:78px;height:78px;border-radius:10px;background:#fff;flex:none"> <a href="https://wa.me/?text=${encodeURIComponent('🔔 ادخل جرس مسابقة «تحدي العقول» من جوالك — اختر فريقك واضغط الجرس: '+u)}" target="_blank" rel="noopener" style="background:#22c55e;color:#fff;padding:9px 15px;border-radius:11px;text-decoration:none;flex:none">💬 إرسال الرابط واتساب</a> <small>امسح رمز QR بكاميرا جوالك أو افتح الرابط المرسل، ثم اختر فريقك واضغط الجرس</small>${PB.ready?'':' <small>(جارٍ الاتصال…)</small>'}`}
-function pbState(phase,extra){if(!PB||!PB.client)return;const T=G?G.teams:S.teams;try{PB.client.publish('tahadi/buzz/'+PB.code+'/state',JSON.stringify({a:{n:T[0].name,c:T[0].color},b:{n:T[1].name,c:T[1].color},phase,...(extra||{})}),{retain:true})}catch{}}
+function pbState(phase,extra){if(!PB||!PB.client)return;PB.phase=phase;PB.extra=extra||null;const T=G?G.teams:S.teams;try{PB.client.publish('tahadi/buzz/'+PB.code+'/state',JSON.stringify({a:{n:T[0].name,c:T[0].color},b:{n:T[1].name,c:T[1].color},phase,...(extra||{})}),{retain:true})}catch{}}
 function initBuzzClient(code){
   ['lock','setup','game','results'].forEach(s=>$('#'+s)?.classList.add('hidden'));$('#topbar')?.classList.add('hidden');$('#reactions')?.classList.add('hidden');
   const d=document.createElement('div');d.className='wrap';d.innerHTML=`<div class="card" style="padding:26px;text-align:center;max-width:520px;margin:26px auto">
@@ -2208,7 +2208,7 @@ function initBuzzClient(code){
   const upd=()=>{const ready=st&&st.phase==='buzz'&&team!==null;bz.disabled=!ready;hint.textContent=team===null?'اختر فريقك أولًا':!st?'بانتظار المضيف…':st.phase==='buzz'?'⚡ السؤال مفتوح — اضغط!':st.phase==='answer'?'ضغط '+(st.by||'')+' أولًا':st.phase==='lobby'?'🚪 انضممت للغرفة — بانتظار بدء المباراة…':'بانتظار السؤال التالي…'};
   d.querySelectorAll('#bcTeams button').forEach(b=>b.onclick=()=>{team=+b.dataset.t;d.querySelectorAll('#bcTeams button').forEach(x=>x.classList.toggle('btn-gold',x===b));d.querySelectorAll('#bcTeams button').forEach(x=>x.classList.toggle('btn-ghost',x!==b));upd()});
   pbLoad().then(()=>{const cl=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'tahadi-phone-'+Math.random().toString(36).slice(2,10),reconnectPeriod:3000});
-    cl.on('connect',()=>{d.querySelector('#bcStat').textContent='متصل ✔️';cl.subscribe('tahadi/buzz/'+code+'/state')});
+    cl.on('connect',()=>{d.querySelector('#bcStat').textContent='متصل ✔️';cl.subscribe('tahadi/buzz/'+code+'/state');try{cl.publish('tahadi/buzz/'+code+'/sync','1')}catch{}});
     cl.on('message',(tp,pl)=>{try{st=JSON.parse(pl.toString());d.querySelector('#bcA').textContent=st.a.n;d.querySelector('#bcB').textContent=st.b.n;upd()}catch{}});
     bz.onpointerdown=e=>{e.preventDefault();if(team===null||!st||st.phase!=='buzz')return;cl.publish('tahadi/buzz/'+code+'/press',JSON.stringify({team,name:d.querySelector('#bcName').value.trim()||'لاعب'}));vib(120);hint.textContent='تم! بانتظار نتيجة المضيف…';bz.disabled=true};
   }).catch(()=>{d.querySelector('#bcStat').textContent='تعذّر الاتصال — تحقق من الإنترنت'});
