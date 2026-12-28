@@ -768,7 +768,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.2</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.2.1</div>
 
 <script src="bank.js"></script>
 <script>
@@ -836,9 +836,9 @@ let crestId=0;
 /* شعارات هندسية مرسومة (SVG) — تتلون بلون الفريق */
 const EMBLEMS={
 falcon:'<path fill="currentColor" d="M28 34 L58 25 L75 38 L60 44 L67 59 L50 54 L53 69 L40 58 L29 63 L33 46 L23 40 Z"/><circle fill="rgba(0,0,0,.3)" cx="57" cy="38" r="2.6"/>',
-lion:'<path fill="currentColor" d="M50 20 L59 31 L71 27 L69 41 L79 48 L68 55 L71 69 L58 65 L50 77 L42 65 L29 69 L32 55 L21 48 L31 41 L29 27 L41 31 Z"/><path fill="rgba(0,0,0,.28)" d="M50 39 L61 47 L57 63 L50 67 L43 63 L39 47 Z"/><circle fill="currentColor" cx="45" cy="50" r="2.2"/><circle fill="currentColor" cx="55" cy="50" r="2.2"/>',
-wolf:'<path fill="currentColor" d="M27 28 L43 39 L50 33 L57 39 L73 28 L69 52 L59 75 L50 67 L41 75 L31 52 Z"/><path fill="rgba(0,0,0,.28)" d="M43 57 L57 57 L50 73 Z"/><circle fill="rgba(0,0,0,.3)" cx="41" cy="49" r="2.2"/><circle fill="rgba(0,0,0,.3)" cx="59" cy="49" r="2.2"/>',
-palm:'<path fill="currentColor" d="M52 34 Q36 16 20 24 Q34 36 50 38 Z"/><path fill="currentColor" d="M54 33 Q58 12 76 12 Q66 28 56 37 Z"/><path fill="currentColor" d="M53 35 Q44 15 28 12 Q38 30 51 39 Z"/><path fill="currentColor" d="M54 36 Q70 22 84 28 Q68 40 56 40 Z"/><path fill="currentColor" d="M47 80 C46 62 47 46 52 32 L59 34 C54 48 53 64 54 80 Z"/><circle fill="rgba(0,0,0,.28)" cx="45" cy="43" r="3.4"/><circle fill="rgba(0,0,0,.28)" cx="57" cy="45" r="3.4"/><path fill="currentColor" d="M26 84 Q38 77 50 84 T74 84 V89 H26 Z"/>',
+lion:'<path fill="currentColor" d="M50 19 L59 30 L71 26 L69 40 L79 47 L68 54 L71 68 L58 64 L50 76 L42 64 L29 68 L32 54 L21 47 L31 40 L29 26 L41 30 Z"/><path fill="rgba(0,0,0,.3)" d="M50 33 L64 43 L60 64 L50 71 L40 64 L36 43 Z"/><circle fill="currentColor" cx="43.5" cy="49" r="2.7"/><circle fill="currentColor" cx="56.5" cy="49" r="2.7"/><path fill="currentColor" d="M45.5 59 h9 L50 64.5 Z"/>',
+wolf:'<path fill="currentColor" d="M29 21 L44 33 L50 29 L56 33 L71 21 L67 47 L61 65 L50 79 L39 65 L33 47 Z"/><path fill="rgba(0,0,0,.28)" d="M43.5 56 L56.5 56 L50 75 Z"/><path fill="rgba(0,0,0,.32)" d="M35 44 L43 46.5 L35.5 49 Z"/><path fill="rgba(0,0,0,.32)" d="M65 44 L57 46.5 L64.5 49 Z"/><circle fill="currentColor" cx="50" cy="71" r="2.4"/>',
+palm:'<path fill="currentColor" d="M52 34 Q36 16 20 24 Q34 36 50 38 Z"/><path fill="currentColor" d="M54 33 Q58 12 76 12 Q66 28 56 37 Z"/><path fill="currentColor" d="M53 35 Q44 15 28 12 Q38 30 51 39 Z"/><path fill="currentColor" d="M54 36 Q70 22 84 28 Q68 40 56 40 Z"/><path fill="currentColor" d="M47 80 C46 62 47 46 52 32 L59 34 C54 48 53 64 54 80 Z"/><circle fill="rgba(0,0,0,.28)" cx="45" cy="43" r="3.4"/><circle fill="rgba(0,0,0,.28)" cx="57" cy="45" r="3.4"/><rect fill="currentColor" x="25" y="83" width="50" height="4.6" rx="2.3"/>',
 dhow:'<path fill="currentColor" d="M39 16 L39 57 L65 57 Z"/><path fill="rgba(0,0,0,.25)" d="M43 31 L67 55 L43 55 Z"/><path fill="currentColor" d="M23 61 Q50 73 77 61 L70 74 Q50 83 30 74 Z"/><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" d="M28 86 q6-5 12 0 t12 0 t12 0"/>',
 crown:'<path fill="currentColor" d="M25 63 L21 33 L38 46 L50 27 L62 46 L79 33 L75 63 Z"/><rect fill="currentColor" x="25" y="67" width="50" height="6.5" rx="3"/><circle fill="rgba(0,0,0,.3)" cx="50" cy="55" r="4"/><circle fill="currentColor" cx="21" cy="31" r="3.6"/><circle fill="currentColor" cx="50" cy="25" r="3.6"/><circle fill="currentColor" cx="79" cy="31" r="3.6"/>',
 sword:'<path fill="currentColor" d="M50 13 L57 25 V57 H43 V25 Z"/><rect fill="currentColor" x="34" y="60" width="32" height="5.5" rx="2.75"/><rect fill="rgba(0,0,0,.28)" x="47.4" y="65" width="5.2" height="12" rx="2.6"/><circle fill="currentColor" cx="50" cy="81" r="4"/>',
