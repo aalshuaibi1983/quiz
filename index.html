@@ -768,7 +768,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.3</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.3.1</div>
 
 <script src="bank.js"></script>
 <script>
@@ -1987,10 +1987,12 @@ function ownerTools(){
   m.innerHTML=`<div class="card" style="max-width:560px;width:100%"><h3 style="font-size:1.4rem;margin-bottom:8px">🛠️ أدوات المالك</h3>
   <p style="color:var(--muted);font-weight:700;line-height:1.8">دمج أسئلة جديدة داخل بنك الأسئلة المشفّر. رمز الدخول يُستخدم محليًا في متصفحك فقط لإعادة التشفير ولا يُرسل إلى أي مكان.</p>
   <input class="field" id="ownCode" type="password" placeholder="رمز الدخول" autocomplete="off" style="margin:12px 0">
+  <input class="field" id="ownToken" type="password" placeholder="رمز وصول سكربت الأسئلة (للسحب فقط — يُحفظ على هذا الجهاز)" autocomplete="off" style="margin:0 0 4px">
   <div id="ownStat" style="font-weight:800;min-height:1.6em"></div>
   <div class="row" style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="btn btn-gold" id="ownPull">📥 سحب أسئلة الانتظار ودمجها</button><button class="btn btn-ghost" id="ownGo">🔐 دمج الأسئلة الإضافية الجاهزة</button><button class="btn btn-ghost" id="ownClose">إغلاق</button></div></div>`;
   m.querySelector('#ownClose').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};
   const savedCode=store.get('code','');if(savedCode)m.querySelector('#ownCode').value=savedCode;
+  const savedToken=store.get('scriptToken','');if(savedToken)m.querySelector('#ownToken').value=savedToken;
   const getCode=async st=>{
     const code=m.querySelector('#ownCode').value.trim();
     if(!code){st.textContent='أدخل الرمز أولًا';return null}
@@ -2020,8 +2022,9 @@ function ownerTools(){
     try{
       st.textContent='⏳ جارٍ التحقق من الرمز…';
       const code=await getCode(st);if(!code){btn.disabled=false;return}
-      let token=store.get('scriptToken','');
-      if(!token){token=(prompt('أدخل رمز وصول سكربت الأسئلة (سيُحفظ على هذا الجهاز فقط):')||'').trim();if(!token){st.textContent='يلزم رمز وصول السكربت لإتمام السحب';btn.disabled=false;return}store.set('scriptToken',token)}
+      let token=m.querySelector('#ownToken').value.trim();
+      if(!token){st.textContent='أدخل رمز وصول سكربت الأسئلة في الحقل المخصص ثم حاول مجددًا';btn.disabled=false;return}
+      store.set('scriptToken',token);
       st.textContent='⏳ جارٍ جلب الأسئلة المعلّقة من قائمة الانتظار…';
       const pr=await fetch(SCRIPT_URL+'?action=pending&token='+encodeURIComponent(token),{cache:'no-store'});
       const pj=await pr.json();
