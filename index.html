@@ -310,6 +310,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .crest svg{position:absolute;inset:0;width:100%;height:100%}
 .crest .ce{position:relative;font-size:calc(var(--sz)*.46);line-height:1;margin-top:calc(var(--sz)*-.02);filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
 .crest .ce.txt{font-family:'Lalezar','Tajawal',sans-serif;color:#fff;font-size:calc(var(--sz)*.38);letter-spacing:.5px;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.icmini{width:1.35em;height:1.35em;vertical-align:-.32em;display:inline-block}
 .ictxt{font-family:'Lalezar','Tajawal',sans-serif;font-weight:400;padding:0 6px;border-radius:6px;background:rgba(255,255,255,.18)}
 .avatar-btn{position:relative;background:none;padding:0;transition:transform .2s;flex:none}
 .avatar-btn:hover{transform:rotate(-6deg) scale(1.07)}
@@ -729,6 +730,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
         <div class="toggle"><span>⭐ أسئلة ذهبية مفاجئة بنقاط مضاعفة</span><button class="switch" data-k="golden"></button></div>
         <div class="toggle"><span>🔥 جولة حاسمة: آخر سؤالين ×2</span><button class="switch" data-k="final"></button></div>
         <div class="toggle"><span>🔈 مستوى الصوت</span><input type="range" id="vol" min="0" max="100" class="vol"></div>
+        <div class="opt-row"><div class="lbl">🎵 الحزمة الصوتية</div><div class="seg" data-k="soundPack"><button data-v="tv">📺 تلفزيوني حديث</button><button data-v="majlis">🥁 روح المجلس</button><button data-v="calm">🔕 هادئ</button></div></div>
       </div>
     </div>
     <div class="start-row">
@@ -766,7 +768,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.1</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.2</div>
 
 <script src="bank.js"></script>
 <script>
@@ -831,15 +833,36 @@ const SHAPES={
 const SHAPE_NAMES={shield:'درع',hex:'سداسي',circle:'دائرة',square:'مربع',star:'نجمة'};
 function shade(hex,amt){let c=hex.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');const n=parseInt(c,16);let r=n>>16,g=n>>8&255,b=n&255;const t=amt<0?0:255,p=Math.abs(amt);r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return `rgb(${r},${g},${b})`}
 let crestId=0;
+/* شعارات هندسية مرسومة (SVG) — تتلون بلون الفريق */
+const EMBLEMS={
+falcon:'<path fill="currentColor" d="M28 34 L58 25 L75 38 L60 44 L67 59 L50 54 L53 69 L40 58 L29 63 L33 46 L23 40 Z"/><circle fill="rgba(0,0,0,.3)" cx="57" cy="38" r="2.6"/>',
+lion:'<path fill="currentColor" d="M50 20 L59 31 L71 27 L69 41 L79 48 L68 55 L71 69 L58 65 L50 77 L42 65 L29 69 L32 55 L21 48 L31 41 L29 27 L41 31 Z"/><path fill="rgba(0,0,0,.28)" d="M50 39 L61 47 L57 63 L50 67 L43 63 L39 47 Z"/><circle fill="currentColor" cx="45" cy="50" r="2.2"/><circle fill="currentColor" cx="55" cy="50" r="2.2"/>',
+wolf:'<path fill="currentColor" d="M27 28 L43 39 L50 33 L57 39 L73 28 L69 52 L59 75 L50 67 L41 75 L31 52 Z"/><path fill="rgba(0,0,0,.28)" d="M43 57 L57 57 L50 73 Z"/><circle fill="rgba(0,0,0,.3)" cx="41" cy="49" r="2.2"/><circle fill="rgba(0,0,0,.3)" cx="59" cy="49" r="2.2"/>',
+palm:'<path fill="currentColor" d="M52 34 Q36 16 20 24 Q34 36 50 38 Z"/><path fill="currentColor" d="M54 33 Q58 12 76 12 Q66 28 56 37 Z"/><path fill="currentColor" d="M53 35 Q44 15 28 12 Q38 30 51 39 Z"/><path fill="currentColor" d="M54 36 Q70 22 84 28 Q68 40 56 40 Z"/><path fill="currentColor" d="M47 80 C46 62 47 46 52 32 L59 34 C54 48 53 64 54 80 Z"/><circle fill="rgba(0,0,0,.28)" cx="45" cy="43" r="3.4"/><circle fill="rgba(0,0,0,.28)" cx="57" cy="45" r="3.4"/><path fill="currentColor" d="M26 84 Q38 77 50 84 T74 84 V89 H26 Z"/>',
+dhow:'<path fill="currentColor" d="M39 16 L39 57 L65 57 Z"/><path fill="rgba(0,0,0,.25)" d="M43 31 L67 55 L43 55 Z"/><path fill="currentColor" d="M23 61 Q50 73 77 61 L70 74 Q50 83 30 74 Z"/><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" d="M28 86 q6-5 12 0 t12 0 t12 0"/>',
+crown:'<path fill="currentColor" d="M25 63 L21 33 L38 46 L50 27 L62 46 L79 33 L75 63 Z"/><rect fill="currentColor" x="25" y="67" width="50" height="6.5" rx="3"/><circle fill="rgba(0,0,0,.3)" cx="50" cy="55" r="4"/><circle fill="currentColor" cx="21" cy="31" r="3.6"/><circle fill="currentColor" cx="50" cy="25" r="3.6"/><circle fill="currentColor" cx="79" cy="31" r="3.6"/>',
+sword:'<path fill="currentColor" d="M50 13 L57 25 V57 H43 V25 Z"/><rect fill="currentColor" x="34" y="60" width="32" height="5.5" rx="2.75"/><rect fill="rgba(0,0,0,.28)" x="47.4" y="65" width="5.2" height="12" rx="2.6"/><circle fill="currentColor" cx="50" cy="81" r="4"/>',
+fin:'<path fill="currentColor" d="M37 57 C39 36 52 22 71 18 C62 33 62 45 67 57 Z"/><path fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" d="M24 68 q7-6 14 0 t14 0 t14 0"/><path fill="none" stroke="rgba(0,0,0,.25)" stroke-width="3.6" stroke-linecap="round" d="M31 79 q7-6 14 0 t14 0 t14 0"/>',
+mountain:'<path fill="currentColor" d="M20 73 L42 37 L54 57 L63 43 L80 73 Z"/><path fill="rgba(0,0,0,.22)" d="M42 37 L54 57 L63 43 L80 73 L55 73 Z"/><path fill="currentColor" d="M42 37 L48.5 47.5 L35.5 47.5 Z"/><circle fill="rgba(0,0,0,.25)" cx="67" cy="29" r="5.5"/>',
+crescent:'<path fill="currentColor" d="M63 22 A31 31 0 1 0 63 78 A24.5 24.5 0 1 1 63 22 Z"/><path fill="rgba(0,0,0,.28)" d="M64 33 L66.6 39.8 L73.8 40.1 L68.2 44.5 L70 51.5 L64 47.6 L58 51.5 L59.8 44.5 L54.2 40.1 L61.4 39.8 Z"/>',
+dallah:'<path fill="currentColor" d="M43 31 h14 v5 c8 6 10.5 14 8.5 24 l-2.8 15 H37.8 L35 60 C33 50 35 37 43 31 Z"/><path fill="currentColor" d="M42 39 C32 41 25.5 49 24.5 59 L30.5 60 C32.5 52 36.5 46.5 42 44.5 Z"/><path fill="currentColor" d="M58 39 C66.5 43 69 51 67 59.5 L61.8 57.8 C63 51.5 61.8 45.8 58 43 Z"/><circle fill="currentColor" cx="50" cy="26" r="3.4"/><rect fill="currentColor" x="36" y="78" width="28" height="4.4" rx="2.2"/><path fill="rgba(0,0,0,.25)" d="M50 44 L55 53 L50 62 L45 53 Z"/>',
+dune:'<circle fill="currentColor" cx="63" cy="30" r="8.5"/><path fill="currentColor" d="M18 75 C32 55 52 50 67 59 C75 64 80 69 83 75 Z"/><path fill="rgba(0,0,0,.22)" d="M18 75 C28 63 45 60 58 66 C49 69 36 72 29 77 Z"/>',
+};
+const EMBLEM_NAMES={falcon:'الصقر',lion:'الأسد',wolf:'الذئب',palm:'النخلة',dhow:'السفينة',crown:'التاج',sword:'السيف',fin:'الموج',mountain:'القمة',crescent:'الهلال',dallah:'الدلة',dune:'الكثبان'};
+ICON_GROUPS['شعارات احترافية']=Object.keys(EMBLEMS).map(k=>'svg:'+k);
 // النص المختصر للشعار داخل السطور
-function ic(icon){return icon&&icon.startsWith('txt:')?`<b class="ictxt">${esc(icon.slice(4))}</b>`:esc(icon||'')}
+function ic(icon){
+  if(icon&&icon.startsWith('txt:'))return `<b class="ictxt">${esc(icon.slice(4))}</b>`;
+  if(icon&&icon.startsWith('svg:')){const e=EMBLEMS[icon.slice(4)];if(e)return `<svg class="icmini" viewBox="0 0 100 100" aria-hidden="true">${e}</svg>`}
+  return esc(icon||'');
+}
 // شعار الفريق المصمم (درع/دائرة/سداسي...) بتدرج لون الفريق
 function crest(icon,color,size=54,shape='shield'){
-  const id='cg'+(++crestId),d=SHAPES[shape]||SHAPES.shield,txt=icon&&icon.startsWith('txt:');
+  const id='cg'+(++crestId),d=SHAPES[shape]||SHAPES.shield,txt=icon&&icon.startsWith('txt:'),svg=icon&&icon.startsWith('svg:')?EMBLEMS[icon.slice(4)]:null;
   return `<span class="crest" style="--sz:${size}px"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(color,.35)}"/><stop offset=".55" stop-color="${color}"/><stop offset="1" stop-color="${shade(color,-.45)}"/></linearGradient></defs>
     <path d="${d}" fill="url(#${id})" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/>
     <path d="${d}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" transform="translate(9 9) scale(.82)" stroke-linejoin="round"/>
-    <ellipse cx="50" cy="26" rx="30" ry="12" fill="rgba(255,255,255,.18)"/></svg><span class="ce ${txt?'txt':''}">${txt?esc(icon.slice(4)):esc(icon)}</span></span>`;
+    <ellipse cx="50" cy="26" rx="30" ry="12" fill="rgba(255,255,255,.18)"/>${svg?`<g style="color:#fff;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))">${svg}</g>`:''}</svg>${svg?'':`<span class="ce ${txt?'txt':''}">${txt?esc(icon.slice(4)):esc(icon)}</span>`}</span>`;
 }
 
 const PTS=d=>d*100;
@@ -848,6 +871,8 @@ let G=null,timerInt=null;
 /* ========= محرك الصوت ========= */
 let AC=null,MASTER=null,SFXBUS=null,MUSBUS=null,REV=null,NOISE=null;
 let soundOn=store.get('sound',true),musicOn=store.get('music',true),volume=store.get('vol',85);
+let soundPack='tv'; /* tv | majlis | calm */
+function applyPack(){if(MUSBUS)MUSBUS.gain.value=soundPack==='calm'?.2:.5}
 function ac(){
   if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
     const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;
@@ -864,7 +889,8 @@ function setVolume(v){volume=v;store.set('vol',v);if(MASTER)MASTER.gain.value=v/
 function route(node,rev,bus){node.connect(bus||SFXBUS);if(rev){const g=AC.createGain();g.gain.value=rev;node.connect(g);g.connect(REV)}}
 // نغمة مع غلاف وفلتر واهتزاز اختياري
 function tone(f,dur=.15,type='sine',vol=.15,delay=0,o={}){
-  if(!soundOn)return;const a=ac();if(!a)return;try{
+  if(!soundOn)return;if(soundPack==='calm'&&!o.bus){vol*=.5;dur*=.72}
+  const a=ac();if(!a)return;try{
     const t=a.currentTime+Math.max(0,delay),osc=a.createOscillator(),g=a.createGain();osc.type=type;osc.frequency.setValueAtTime(f,t);
     if(o.slide)osc.frequency.exponentialRampToValueAtTime(Math.max(20,f+o.slide),t+dur);
     if(o.vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=o.vib;lg.gain.value=f*.025;l.connect(lg).connect(osc.frequency);l.start(t);l.stop(t+dur+.1)}
@@ -874,14 +900,16 @@ function tone(f,dur=.15,type='sine',vol=.15,delay=0,o={}){
 }
 // جرس FM لامع
 function bell(f,dur=1,vol=.1,delay=0,rev=.35,bus){
-  if(!soundOn)return;const a=ac();if(!a)return;try{
+  if(!soundOn)return;if(soundPack==='calm'&&!bus){vol*=.5;dur*=.72}
+  const a=ac();if(!a)return;try{
     const t=a.currentTime+Math.max(0,delay),c=a.createOscillator(),m=a.createOscillator(),mg=a.createGain(),g=a.createGain();
     c.frequency.value=f;m.frequency.value=f*3.5;mg.gain.setValueAtTime(f*2,t);mg.gain.exponentialRampToValueAtTime(1,t+dur);m.connect(mg).connect(c.frequency);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);c.connect(g);route(g,rev,bus);
     c.start(t);m.start(t);c.stop(t+dur+.05);m.stop(t+dur+.05)}catch{}
 }
 function noise(dur=.1,vol=.12,delay=0,freq=1500,q=.8,type='bandpass',o={}){
-  if(!soundOn)return;const a=ac();if(!a)return;try{
+  if(!soundOn)return;if(soundPack==='calm'&&!o.bus){vol*=.45;dur*=.75}
+  const a=ac();if(!a)return;try{
     const t=a.currentTime+Math.max(0,delay),s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=NOISE;f.type=type;f.frequency.setValueAtTime(freq,t);
     if(o.freqEnd)f.frequency.exponentialRampToValueAtTime(o.freqEnd,t+dur);f.Q.value=q;
     const at=o.attack||.003;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -891,6 +919,19 @@ const kick=(d=0,v=.5,bus)=>tone(150,.32,'sine',v,d,{slide:-110,rev:.02,bus});
 const snare=(d=0,v=.15,bus)=>{noise(.16,v,d,1800,.7,'highpass',{bus,rev:.1});tone(190,.09,'triangle',v*.5,d,{bus,rev:0})};
 const hat=(d=0,v=.04,bus)=>noise(.04,v,d,8000,1,'highpass',{bus,rev:0});
 const chord=(fs,dur,type,vol,delay,o)=>fs.forEach(f=>tone(f,dur,type,vol,delay,o));
+/* حزمة «روح المجلس»: دفوف ونغمات حجازية بأوتار مثلثة */
+const duff=(d=0,v=.3)=>{noise(.16,v,d,300,.6,'lowpass',{rev:.15});tone(120,.2,'sine',v*.9,d,{slide:-50,rev:.05})};
+const pluck=(f,d=0,v=.11)=>{tone(f,.34,'triangle',v,d,{attack:.004,rev:.3});tone(f*2.001,.12,'sine',v*.3,d,{rev:.2})};
+const MJ={
+  ok(){duff(0,.32);[587.33,739.99,880].forEach((f,i)=>pluck(f,.05+i*.085,.12));noise(.3,.05,.1,6000,1,'highpass')},
+  bad(){[329.63,311.13,293.66].forEach((f,i)=>pluck(f,i*.16,.1));duff(.5,.2)},
+  win(){duff(0,.35);duff(.22,.25);[293.66,369.99,392,440,587.33,739.99,880].forEach((f,i)=>pluck(f,.1+i*.13,.12));duff(.95,.35);duff(1.2,.3);for(let i=0;i<10;i++)noise(.05,.04,1+i*.07,7000,1,'highpass')},
+  start(){for(let i=0;i<6;i++)duff(i*.09,.18+i*.03);[293.66,392,440,587.33].forEach((f,i)=>pluck(f,.55+i*.1,.11));duff(1,.3)},
+  golden(){[587.33,698.46,880,1046.5,1174.7].forEach((f,i)=>pluck(f,i*.06,.09));noise(.8,.03,.1,9000,1,'highpass',{attack:.3})},
+  cheer(){for(let i=0;i<14;i++)noise(.05,.05,Math.random()*.8,6500+Math.random()*2000,1,'highpass');duff(.1,.2);duff(.45,.18)},
+  buzz(){duff(0,.4);pluck(196,0,.13);pluck(196,.12,.1)},
+  steal(){duff(0,.3);[440,466.16,587.33].forEach((f,i)=>pluck(f,.15+i*.12,.11))},
+};
 const SFX={
   click(){tone(1250,.045,'triangle',.07,0,{rev:.04});tone(1900,.03,'sine',.035,.015)},
   pop(){tone(520,.12,'sine',.12,0,{slide:700,rev:.15})},
@@ -900,27 +941,27 @@ const SFX={
   reveal(){bell(784,.6,.06);bell(1175,.7,.05,.09)},
   lock(){kick(0,.45);tone(330,.18,'sawtooth',.05,0,{lp:900,rev:.2})},
   suspense(){for(let i=0;i<15;i++)snare(i*.058,.04+i*.006);tone(180,.95,'sawtooth',.035,0,{slide:420,lp:1300,rev:.2})},
-  ok(){[523,659,784,1047].forEach((f,i)=>bell(f,.9,.09,i*.075));chord([523,659,784],.7,'triangle',.06,.32,{rev:.3});for(let i=0;i<6;i++)tone(2000+Math.random()*2200,.08,'sine',.03,.35+i*.05,{rev:.4})},
-  bad(){[392,370,349].forEach((f,i)=>tone(f,.26,'sawtooth',.09,i*.27,{lp:900,rev:.15}));tone(330,.85,'sawtooth',.09,.81,{lp:900,vib:7,rev:.2})},
+  ok(){if(soundPack==='majlis')return MJ.ok();[523,659,784,1047].forEach((f,i)=>bell(f,.9,.09,i*.075));chord([523,659,784],.7,'triangle',.06,.32,{rev:.3});for(let i=0;i<6;i++)tone(2000+Math.random()*2200,.08,'sine',.03,.35+i*.05,{rev:.4})},
+  bad(){if(soundPack==='majlis')return MJ.bad();[392,370,349].forEach((f,i)=>tone(f,.26,'sawtooth',.09,i*.27,{lp:900,rev:.15}));tone(330,.85,'sawtooth',.09,.81,{lp:900,vib:7,rev:.2})},
   aww(){noise(1.3,.07,0,1100,.6,'lowpass',{freqEnd:250,attack:.25,rev:.3});tone(420,.9,'sine',.03,0,{slide:-180})},
-  cheer(){for(let k=0;k<6;k++)noise(1.7,.045,k*.04,900+k*350,1.3,'bandpass',{attack:.35,rev:.35});tone(2100,.35,'sine',.025,.25,{slide:500});tone(2300,.3,'sine',.02,.7,{slide:-400})},
+  cheer(){if(soundPack==='majlis')return MJ.cheer();for(let k=0;k<6;k++)noise(1.7,.045,k*.04,900+k*350,1.3,'bandpass',{attack:.35,rev:.35});tone(2100,.35,'sine',.025,.25,{slide:500});tone(2300,.3,'sine',.02,.7,{slide:-400})},
   applause(){for(let i=0;i<120;i++)noise(.04+Math.random()*.05,.035+Math.random()*.05,Math.random()*3.4,1600+Math.random()*2800,1.4,'bandpass',{rev:.25})},
   tick(){tone(1500,.035,'square',.045,0,{lp:4000,rev:0})},
   tock(){tone(950,.035,'square',.03,0,{lp:3000,rev:0})},
   timeup(){bell(110,2.2,.22,0,.5);bell(220,1.6,.08);noise(.6,.07,0,220,1,'lowpass')},
-  steal(){for(let i=0;i<3;i++){tone(620,.32,'sawtooth',.045,i*.34,{slide:380,lp:2200});}bell(1568,.6,.05,1.05)},
-  golden(){[0,2,4,7,9,12,14,16,19,21,24].forEach((s,i)=>bell(659*Math.pow(2,s/12),.9,.05,i*.055,.5));noise(1.4,.03,0,9000,1,'highpass',{attack:.4,rev:.5})},
+  steal(){if(soundPack==='majlis')return MJ.steal();for(let i=0;i<3;i++){tone(620,.32,'sawtooth',.045,i*.34,{slide:380,lp:2200});}bell(1568,.6,.05,1.05)},
+  golden(){if(soundPack==='majlis')return MJ.golden();[0,2,4,7,9,12,14,16,19,21,24].forEach((s,i)=>bell(659*Math.pow(2,s/12),.9,.05,i*.055,.5));noise(1.4,.03,0,9000,1,'highpass',{attack:.4,rev:.5})},
   final(){[0,.42,.84].forEach((d,i)=>{kick(d,.7);tone(55,.6,'sine',.18,d,{rev:.3});noise(.25,.06,d,300,1,'lowpass')});chord([110,165,220],1.6,'sawtooth',.04,1.26,{lp:900,attack:.1,rev:.4});bell(220,2,.08,1.26)},
   notify(){bell(1319,.35,.05);bell(1760,.4,.04,.07)},
   turn(){tone(740,.09,'sine',.06,0,{rev:.1});tone(988,.1,'sine',.05,.06,{rev:.1})},
   fanfare(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>{tone(f,.24,'triangle',.08,i*.13,{rev:.3});bell(f*2,.3,.03,i*.13)});kick(.8,.5)},
-  buzz0(){tone(415,.42,'square',.08,0,{lp:2500});tone(523,.42,'square',.06,0,{lp:2500});kick(0,.3)},
-  buzz1(){tone(311,.42,'sawtooth',.08,0,{lp:2200});tone(392,.42,'sawtooth',.06,0,{lp:2200});kick(0,.3)},
+  buzz0(){if(soundPack==='majlis')return MJ.buzz();tone(415,.42,'square',.08,0,{lp:2500});tone(523,.42,'square',.06,0,{lp:2500});kick(0,.3)},
+  buzz1(){if(soundPack==='majlis')return MJ.buzz();tone(311,.42,'sawtooth',.08,0,{lp:2200});tone(392,.42,'sawtooth',.06,0,{lp:2200});kick(0,.3)},
   streak(){tone(300,.45,'square',.05,0,{slide:1100,lp:3500});[1047,1319,1568,2093].forEach((f,i)=>bell(f,.5,.05,.35+i*.06))},
   life(){[1568,1319,1047,1319,1568,2093].forEach((f,i)=>bell(f,.6,.05,i*.06,.5))},
-  start(){for(let i=0;i<18;i++)snare(i*.055,.03+i*.007);[392,523,659,784].forEach((f,i)=>tone(f,.22,'sawtooth',.06,1.02+i*.11,{lp:2600,attack:.03,rev:.25}));chord([523,659,784,1047],1.2,'sawtooth',.045,1.48,{lp:2800,attack:.05,rev:.35});kick(1.48,.6);bell(1047,1.4,.07,1.48)},
+  start(){if(soundPack==='majlis')return MJ.start();for(let i=0;i<18;i++)snare(i*.055,.03+i*.007);[392,523,659,784].forEach((f,i)=>tone(f,.22,'sawtooth',.06,1.02+i*.11,{lp:2600,attack:.03,rev:.25}));chord([523,659,784,1047],1.2,'sawtooth',.045,1.48,{lp:2800,attack:.05,rev:.35});kick(1.48,.6);bell(1047,1.4,.07,1.48)},
   scoreTick(){tone(1900,.025,'sine',.025,0,{rev:0})},
-  win(){const m=[523,523,523,659,587,523,659,784];m.forEach((f,i)=>{tone(f,.3,'sawtooth',.06,i*.17,{lp:2600,attack:.02,rev:.3});bell(f*2,.4,.03,i*.17)});chord([523,659,784,1047],1.6,'sawtooth',.05,1.4,{lp:2800,attack:.05,rev:.4});kick(1.4,.6);this.cheer();setTimeout(()=>this.applause(),900)},
+  win(){if(soundPack==='majlis')return MJ.win();const m=[523,523,523,659,587,523,659,784];m.forEach((f,i)=>{tone(f,.3,'sawtooth',.06,i*.17,{lp:2600,attack:.02,rev:.3});bell(f*2,.4,.03,i*.17)});chord([523,659,784,1047],1.6,'sawtooth',.05,1.4,{lp:2800,attack:.05,rev:.4});kick(1.4,.6);this.cheer();setTimeout(()=>this.applause(),900)},
   tie(){[523,587,523,587,659].forEach((f,i)=>bell(f,.5,.07,i*.18));this.applause()},
 };
 /* موسيقى خلفية (جدولة دقيقة): طبول + باص + أكوردات + أربيجو */
@@ -1079,14 +1120,16 @@ function showRules(){
 }
 $('#btnRules').onclick=showRules;$('#rulesBtn').onclick=showRules;
 /* ========= الإعداد ========= */
-const DEF={phoneBuzz:false,soloName:'',tCount:4,tNames:['','','','','','','',''],floorTime:45,floorTeams:false,floorPlayers:[{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1},{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1}],mode:'classic',perTeam:10,boardRows:1,timer:30,types:'all',diff:0,steal:true,images:true,golden:true,final:true,cats:Object.keys(CATS),
+const DEF={soundPack:'tv',phoneBuzz:false,soloName:'',tCount:4,tNames:['','','','','','','',''],floorTime:45,floorTeams:false,floorPlayers:[{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1},{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1}],mode:'classic',perTeam:10,boardRows:1,timer:30,types:'all',diff:0,steal:true,images:true,golden:true,final:true,cats:Object.keys(CATS),
   teams:[{name:'الصقور',color:COLORS[0],icon:'🦅',members:['','']},{name:'الأسود',color:COLORS[1],icon:'🦁',members:['','']}]};
 let S=Object.assign(structuredClone(DEF),store.get('setup',{}));
+soundPack=S.soundPack||'tv';
 if(S.cats.some(c=>c==='gulf'||c==='syria')&&!S.cats.includes('series'))S.cats.push('series');
 S.cats=S.cats.filter(c=>CATS[c]);if(!S.cats.length)S.cats=Object.keys(CATS);
 if(!store.get('cats4',false)){store.set('cats4',true);['islam','saudi','cartoon','food','nature','arabic','puzzles'].forEach(c=>{if(!S.cats.includes(c)&&S.mode!=='board')S.cats.push(c)})}
 if(!store.get('cats3',false)){store.set('cats3',true);['science','tech','social'].forEach(c=>{if(!S.cats.includes(c)&&S.mode!=='board')S.cats.push(c)})}
 S.teams.forEach((t,i)=>{if(t.color==='#b28cff')t.color=i?'#3fb5ff':'#ff5d8f'});
+S.teams.forEach(t=>{if(t.icon==='🦅')t.icon='svg:falcon';if(t.icon==='🦁')t.icon='svg:lion'});
 const save=()=>store.set('setup',S);
 
 function initSetup(){
@@ -1111,7 +1154,7 @@ function initSetup(){
   $$('#cats .ccard').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(S.cats.includes(c)){if(S.cats.length>1)S.cats=S.cats.filter(x=>x!==c)}else{S.cats.push(c)}save();SFX.click();initSetup()});
   $('#allCats').onclick=()=>{S.cats=Object.keys(CATS);save();initSetup()};
   $('#catHint').innerHTML=`<b>${sel}</b> من ${Object.keys(CATS).length} فئة محددة · <b>${totalQ.toLocaleString('en')}</b> سؤال متاح`;
-  $$('.seg').forEach(seg=>{const k=seg.dataset.k;seg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',String(S[k])===b.dataset.v);b.onclick=()=>{S[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;save();SFX.click();initSetup()}})});
+  $$('.seg').forEach(seg=>{const k=seg.dataset.k;seg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',String(S[k])===b.dataset.v);b.onclick=()=>{S[k]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;save();if(k==='soundPack'){soundPack=S.soundPack;applyPack();initSetup();SFX.ok()}else{SFX.click();initSetup()}}})});
   $$('.switch').forEach(sw=>{const k=sw.dataset.k;sw.classList.toggle('on',!!S[k]);sw.onclick=()=>{S[k]=!S[k];save();SFX.click();initSetup()}});
   const pool=filterPool(false);
   const used=new Set(store.get('used',[]));
@@ -2024,7 +2067,7 @@ function soloEnd(){
 }
 
 /* ========= 5.0: البطولة ========= */
-let TOUR=null;const T_ICONS=['🦅','🦁','🐺','🦈','🔥','👑','⚡','💎'];
+let TOUR=null;const T_ICONS=['svg:falcon','svg:lion','svg:wolf','svg:fin','svg:crown','svg:palm','svg:dallah','svg:mountain'];
 const stageName=(total,roundIdx,roundsCount)=>{const left=roundsCount-roundIdx;return left===1?'النهائي':left===2?'نصف النهائي':'ربع النهائي'};
 function startTourney(){
   const n=S.tCount||4,names=Array.from({length:n},(_,i)=>(S.tNames[i]||'').trim()||('الفريق '+(i+1)));
@@ -2038,13 +2081,13 @@ function showBracket(){
   $('#tourneyView').classList.remove('hidden');$('#tug').innerHTML='';
   const rc=TOUR.rounds.length;
   $('#scorebar').innerHTML=`<div class="mid" style="grid-column:1/-1"><div class="q-no">🏆 البطولة</div><small>${TOUR.champion!==null&&TOUR.champion!==undefined?'انتهت البطولة':stageName(TOUR.teams.length,rc-1,rc)}</small></div>`;$('#prog').style.width='0';
-  const slot=(idx,win)=>{const t=TOUR.teams[idx];return `<div class="slot ${win===true?'win':win===false?'lose':''}"><span>${t.icon}</span><span style="color:${t.color}">●</span><span>${esc(t.name)}</span>${win===true?'✔️':''}</div>`};
+  const slot=(idx,win)=>{const t=TOUR.teams[idx];return `<div class="slot ${win===true?'win':win===false?'lose':''}"><span style="color:${t.color}">${ic(t.icon)}</span><span>${esc(t.name)}</span>${win===true?'✔️':''}</div>`};
   $('#tourneyView').innerHTML=`<div class="card" style="padding:22px"><h3 style="font-size:1.5rem;margin-bottom:14px">🏆 جدول البطولة</h3>
   ${TOUR.rounds.map((pairs,ri)=>`<div class="brk-round" style="margin:12px 0 8px">${stageName(TOUR.teams.length,ri,rc)}</div><div class="brk">${pairs.map((m,mi)=>`<div class="match">${slot(m.a,m.w===null?null:m.w===m.a)}<span class="vsx2">VS</span>${slot(m.b,m.w===null?null:m.w===m.b)}${m.w===null&&(ri===rc-1&&mi===TOUR.cur)?'<button class="btn btn-gold play" id="playMatch">▶️ العب المباراة</button>':''}</div>`).join('')}</div>`).join('')}
-  ${TOUR.champion!==null&&TOUR.champion!==undefined?`<div style="text-align:center;margin-top:20px"><div class="trophy">🏆</div><h2>البطل: ${esc(TOUR.teams[TOUR.champion].name)} ${TOUR.teams[TOUR.champion].icon}</h2><div class="row" style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn btn-gold" id="tourShare">📸 مشاركة فوز البطل</button><button class="btn btn-ghost" id="tourSetup">⚙️ بطولة جديدة</button></div></div>`:''}
+  ${TOUR.champion!==null&&TOUR.champion!==undefined?`<div style="text-align:center;margin-top:20px"><div class="trophy">🏆</div><h2>البطل: ${esc(TOUR.teams[TOUR.champion].name)} ${ic(TOUR.teams[TOUR.champion].icon)}</h2><div class="row" style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn btn-gold" id="tourShare">📸 مشاركة فوز البطل</button><button class="btn btn-ghost" id="tourSetup">⚙️ بطولة جديدة</button></div></div>`:''}
   </div>`;
   const pm=$('#playMatch');if(pm)pm.onclick=()=>{SFX.start();playMatch()};
-  if(TOUR.champion!==null&&TOUR.champion!==undefined){const ts=$('#tourShare');if(ts)ts.onclick=()=>shareResult({title:'تحدّي العقول — البطولة',winner:'🏆 البطل: '+TOUR.teams[TOUR.champion].name,score:TOUR.teams[TOUR.champion].icon+' '+TOUR.teams[TOUR.champion].name,sub:'بطولة '+TOUR.teams.length+' فرق · خروج المغلوب'});const tq=$('#tourSetup');if(tq)tq.onclick=()=>{SFX.click();initSetup();show('setup')}}
+  if(TOUR.champion!==null&&TOUR.champion!==undefined){const ts=$('#tourShare');if(ts)ts.onclick=()=>shareResult({title:'تحدّي العقول — البطولة',winner:'🏆 البطل: '+TOUR.teams[TOUR.champion].name,score:TOUR.teams[TOUR.champion].name,sub:'بطولة '+TOUR.teams.length+' فرق · خروج المغلوب'});const tq=$('#tourSetup');if(tq)tq.onclick=()=>{SFX.click();initSetup();show('setup')}}
 }
 function playMatch(){
   const m=TOUR.rounds[TOUR.rounds.length-1][TOUR.cur];
