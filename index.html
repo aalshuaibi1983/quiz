@@ -635,9 +635,10 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
 .toast.out{opacity:0;transform:translateY(-8px);transition:.3s}
 @keyframes toastIn{from{opacity:0;transform:translateY(-14px) scale(.94)}}
 @media (max-width:820px){.mini-banner{font-size:1.02rem;padding:10px 16px;top:11%;max-width:92vw;text-align:center;line-height:1.5}}
-.pbuzz{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin:0 auto 12px;padding:10px 16px;border-radius:14px;background:#eef7f4;border:1.5px dashed #0d9488;font-weight:800;width:max-content;max-width:100%}
+.pbuzz{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin:0 auto 12px;padding:10px 16px;border-radius:14px;background:#eef7f4;border:1.5px dashed #0d9488;font-weight:800;max-width:760px;max-width:100%}
 .pbuzz code{background:#0d9488;color:#fff;padding:2px 12px;border-radius:8px;font-size:1.15rem;letter-spacing:2px}
-.pbuzz small{color:var(--muted);font-weight:700}
+.pbuzz small{color:var(--muted);font-weight:700;flex:1 1 100%;text-align:center;line-height:1.8;font-size:12.5px}
+@media (max-width:560px){.pbuzz{padding:10px 8px;gap:8px;font-size:13.5px}.pbuzz img{width:66px!important;height:66px!important}}
 .brk{display:grid;gap:14px;margin-top:8px}
 .brk-round{font-weight:900;color:#0f766e;font-size:1.05rem}
 .match{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #e6eeeb;border-radius:16px;padding:12px 14px;box-shadow:0 6px 18px rgba(16,36,62,.05)}
@@ -779,7 +780,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.5.1</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.5.2</div>
 
 <script src="bank.js"></script>
 <script>
