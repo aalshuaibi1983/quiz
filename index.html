@@ -682,7 +682,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
 
   <!-- إعداد -->
   <section id="setup" class="screen hidden">
-    <div class="hero"><h2>جهّزوا الفريقين! ⚔️</h2><p>من فرد واحد حتى 6 أعضاء لكل فريق، يتناوب الأعضاء على الإجابة</p><button class="btn btn-ghost" id="rulesBtn" style="margin-top:12px">📖 تعليمات المسابقة وطريقة اللعب</button> <button class="btn btn-ghost" id="histBtn" style="margin-top:12px">🏆 سجل الأبطال</button></div>
+    <div class="hero"><h2>جهّزوا الفريقين! ⚔️</h2><p>من فرد واحد حتى 6 أعضاء لكل فريق، يتناوب الأعضاء على الإجابة</p><button class="btn btn-ghost" id="rulesBtn" style="margin-top:12px">📖 تعليمات المسابقة وطريقة اللعب</button> <button class="btn btn-ghost" id="histBtn" style="margin-top:12px">🏆 سجل الأبطال</button> <button class="btn btn-ghost" id="ownerBtn" style="margin-top:12px">🛠️ أدوات المالك</button></div>
     <div class="modes" id="modes">
       <button class="mode on" data-mode="classic"><div class="ico">⚡</div><div><b>الجولات السريعة</b><span>أسئلة متتالية يتناوب عليها الفريقان مع فرصة السرقة</span></div></button>
       <button class="mode" data-mode="buzzer"><div class="ico">🔔</div><div><b>جرس السرعة</b><span>السؤال للفريقين معًا، وأول من يضغط الجرس يجيب</span></div></button>
@@ -766,7 +766,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.0.1</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.1</div>
 
 <script src="bank.js"></script>
 <script>
@@ -1118,6 +1118,7 @@ function initSetup(){
   $('#poolInfo').textContent=`الأسئلة المتاحة بهذه الإعدادات: ${pool.length} سؤالًا — لم يُطرح منها بعد: ${pool.filter(q=>!used.has(q.id)).length}`;
   $('#startBtn').onclick=startGame;
   $('#histBtn').onclick=showHistory;
+  $('#ownerBtn').onclick=ownerTools;
 }
 const EXTRA_CATS={ahsa:{n:'الأحساء والخليج',e:'🌴',c:'#2fd17a'},folk:{n:'أمثال وألغاز شعبية',e:'🪔',c:'#e1a84b'}};
 function registerExtraCats(){if(typeof BANK==='undefined'||!BANK)return;for(const k of Object.keys(EXTRA_CATS))if(!CATS[k]&&BANK.some(q=>q.c===k)){CATS[k]=EXTRA_CATS[k];const g=CAT_GROUPS[1];if(g&&!g.k.includes(k))g.k.push(k);if(!S.cats.includes(k)){S.cats.push(k);save()}}}
@@ -1915,6 +1916,53 @@ function shareResult({title,winner,score,sub}){
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='natija.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('📸 تم تنزيل صورة النتيجة — شاركها في قروبكم','ok')},'image/png');
 }
 function wrapTxt(x,t,cx,y,mw,lh){const words=String(t).split(' ');let line='',yy=y;for(const w of words){const test=line?line+' '+w:w;if(x.measureText(test).width>mw&&line){x.fillText(line,cx,yy);yy+=lh;line=w}else line=test}if(line)x.fillText(line,cx,yy)}
+
+/* ========= 5.1: أدوات المالك — دمج الأسئلة الإضافية في البنك المشفّر ========= */
+function ownerTools(){
+  SFX.click();
+  const m=document.createElement('div');m.className='modal';document.body.appendChild(m);
+  m.innerHTML=`<div class="card" style="max-width:560px;width:100%"><h3 style="font-size:1.4rem;margin-bottom:8px">🛠️ أدوات المالك</h3>
+  <p style="color:var(--muted);font-weight:700;line-height:1.8">دمج الأسئلة الإضافية الجاهزة (48 سؤالًا في فئتين جديدتين: 🌴 الأحساء والخليج، 🪔 أمثال وألغاز شعبية) داخل بنك الأسئلة المشفّر.</p>
+  <p style="color:var(--muted);font-weight:700;line-height:1.8">أدخل رمز الدخول الخاص بك — يُستخدم محليًا في متصفحك فقط لإعادة تشفير البنك، ولا يُرسل إلى أي مكان. سيُبنى البنك الجديد بهذا الرمز وحده.</p>
+  <input class="field" id="ownCode" type="password" placeholder="رمز الدخول" autocomplete="off" style="margin:12px 0">
+  <div id="ownStat" style="font-weight:800;min-height:1.6em"></div>
+  <div class="row" style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="btn btn-gold" id="ownGo">🔐 دمج وبناء البنك الجديد</button><button class="btn btn-ghost" id="ownClose">إغلاق</button></div></div>`;
+  m.querySelector('#ownClose').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};
+  m.querySelector('#ownGo').onclick=async()=>{
+    const code=m.querySelector('#ownCode').value.trim(),st=m.querySelector('#ownStat');
+    if(!code){st.textContent='أدخل الرمز أولًا';return}
+    const go=m.querySelector('#ownGo');go.disabled=true;
+    try{
+      st.textContent='⏳ جارٍ التحقق من الرمز…';
+      try{await unlock(code)}catch{st.textContent='❌ هذا الرمز لا يفتح بنكك الحالي — تأكد منه ثم حاول مجددًا';go.disabled=false;return}
+      st.textContent='⏳ جارٍ جلب الأسئلة الإضافية…';
+      const r=await fetch('extra-questions.json',{cache:'no-store'});if(!r.ok)throw new Error('fetch');
+      const extra=await r.json();
+      const ids=new Set(BANK.map(q=>q.id));const fresh=extra.filter(q=>!ids.has(q.id));
+      if(!fresh.length){st.textContent='✔️ الأسئلة الإضافية مدمجة أصلًا في بنكك الحالي';go.disabled=false;return}
+      const merged=[...BANK,...fresh];
+      st.textContent='⏳ جارٍ التشفير (قد يستغرق ثواني)…';
+      const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode(...u8.subarray(i,i+8192));return btoa(s)};
+      const enc=new TextEncoder(),ITER=210000,norm=c=>c.normalize('NFKC').toUpperCase().replace(/[\s\-_]/g,'');
+      const payloadJson=JSON.stringify({v:1,built:new Date().toISOString(),questions:merged});
+      const gz=await new Response(new Blob([payloadJson]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+      const dataKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+      const rawKey=new Uint8Array(await crypto.subtle.exportKey('raw',dataKey));
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},dataKey,gz));
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const base=await crypto.subtle.importKey('raw',enc.encode(norm(code)),'PBKDF2',false,['deriveKey']);
+      const kek=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt']);
+      const kiv=crypto.getRandomValues(new Uint8Array(12));
+      const wrapped=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:kiv},kek,rawKey));
+      const out='/* بنك أسئلة مشفّر — جميع الحقوق محفوظة. لا يُفتح إلا برمز دخول من المالك. */\nwindow.QUIZ_BANK='+JSON.stringify({v:1,it:ITER,keys:[{s:b64(salt),i:b64(kiv),k:b64(wrapped)}],iv:b64(iv),d:b64(data)})+';\n';
+      const blob=new Blob([out],{type:'text/javascript'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bank.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+      BANK=merged;registerExtraCats();initSetup();
+      st.innerHTML='✔️ تم بناء bank.js الجديد ('+merged.length+' سؤال) ونُزّل إلى جهازك.<br>الخطوة الأخيرة: أرسل ملف <b>bank.js</b> إلى كريم في المحادثة ليرفعه إلى GitHub وتصبح الفئتان حيّتين للجميع.';
+      SFX.win();
+    }catch(e){st.textContent='❌ تعذّرت العملية — تحقق من الإنترنت وحاول مجددًا';go.disabled=false}
+  };
+}
 
 /* ========= 5.0: التدريب الفردي ========= */
 let SO=null,soloInt=null;
