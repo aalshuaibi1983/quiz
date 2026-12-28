@@ -617,6 +617,31 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
 .vs{color:#f59e0b;text-shadow:none}
 .final.win-a .ta,.final.win-b .tb{box-shadow:0 0 0 3px #f59e0b,0 0 40px rgba(245,158,11,.35)}
 .trophy{filter:drop-shadow(0 10px 26px rgba(245,158,11,.45))}
+
+/* ============ إضافات 5.0 ============ */
+.sc .nm{white-space:normal;line-height:1.25}
+#toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:94vw}
+.toast{display:flex;align-items:center;gap:9px;background:#fff;color:var(--text);border:1.5px solid #e0eae7;border-inline-start:5px solid #0d9488;border-radius:14px;padding:11px 18px;font-weight:800;font-size:1rem;box-shadow:0 14px 34px rgba(16,36,62,.16);animation:toastIn .35s cubic-bezier(.2,1.4,.4,1);max-width:94vw;text-align:center}
+.toast.ok{border-inline-start-color:var(--ok)}.toast.err{border-inline-start-color:var(--bad)}.toast.gold{border-inline-start-color:#f59e0b;background:linear-gradient(135deg,#fff7e6,#fff)}
+.toast.out{opacity:0;transform:translateY(-8px);transition:.3s}
+@keyframes toastIn{from{opacity:0;transform:translateY(-14px) scale(.94)}}
+@media (max-width:820px){.mini-banner{font-size:1.02rem;padding:10px 16px;top:11%;max-width:92vw;text-align:center;line-height:1.5}}
+.pbuzz{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin:0 auto 12px;padding:10px 16px;border-radius:14px;background:#eef7f4;border:1.5px dashed #0d9488;font-weight:800;width:max-content;max-width:100%}
+.pbuzz code{background:#0d9488;color:#fff;padding:2px 12px;border-radius:8px;font-size:1.15rem;letter-spacing:2px}
+.pbuzz small{color:var(--muted);font-weight:700}
+.brk{display:grid;gap:14px;margin-top:8px}
+.brk-round{font-weight:900;color:#0f766e;font-size:1.05rem}
+.match{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #e6eeeb;border-radius:16px;padding:12px 14px;box-shadow:0 6px 18px rgba(16,36,62,.05)}
+.match .slot{flex:1;display:flex;align-items:center;gap:8px;font-weight:800;min-width:0}
+.match .slot.win{color:#0f766e}.match .slot.lose{opacity:.45}
+.match .vsx2{font-family:'Lalezar';color:#f59e0b}
+.match .play{flex:none}
+.hist-row{display:flex;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-weight:700;flex-wrap:wrap}
+.hist-row small{color:var(--muted)}
+.tnames{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:640px){.tnames{grid-template-columns:1fr}}
+.solo-stat{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.solo-stat .pill{font-size:1.05rem}
 </style>
 </head>
 <body oncontextmenu="return false">
@@ -657,7 +682,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
 
   <!-- إعداد -->
   <section id="setup" class="screen hidden">
-    <div class="hero"><h2>جهّزوا الفريقين! ⚔️</h2><p>من فرد واحد حتى 6 أعضاء لكل فريق، يتناوب الأعضاء على الإجابة</p><button class="btn btn-ghost" id="rulesBtn" style="margin-top:12px">📖 تعليمات المسابقة وطريقة اللعب</button></div>
+    <div class="hero"><h2>جهّزوا الفريقين! ⚔️</h2><p>من فرد واحد حتى 6 أعضاء لكل فريق، يتناوب الأعضاء على الإجابة</p><button class="btn btn-ghost" id="rulesBtn" style="margin-top:12px">📖 تعليمات المسابقة وطريقة اللعب</button> <button class="btn btn-ghost" id="histBtn" style="margin-top:12px">🏆 سجل الأبطال</button></div>
     <div class="modes" id="modes">
       <button class="mode on" data-mode="classic"><div class="ico">⚡</div><div><b>الجولات السريعة</b><span>أسئلة متتالية يتناوب عليها الفريقان مع فرصة السرقة</span></div></button>
       <button class="mode" data-mode="buzzer"><div class="ico">🔔</div><div><b>جرس السرعة</b><span>السؤال للفريقين معًا، وأول من يضغط الجرس يجيب</span></div></button>
@@ -665,8 +690,21 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
       <button class="mode" data-mode="floor"><div class="ico">🟦</div><div><b>حرب المربعات</b><span>لكل لاعب مربع وفئة، ومبارزات بساعتين — الفائز يستولي على أرض الخاسر</span></div></button>
       <button class="mode" data-mode="climb"><div class="ico">🏔️</div><div><b>صعود القمة</b><span>كل متسابق يصعد 12 مستوى بأسئلة أصعب، مع مخيمات آمنة وخيار الانسحاب</span></div></button>
       <button class="mode" data-mode="letters"><div class="ico">🔠</div><div><b>درب الحروف</b><span>لوحة حروف سداسية: أجب بكلمة تبدأ بالحرف لتأخذ خليته، وصِل بين ضلعيك لتفوز</span></div></button>
+      <button class="mode" data-mode="tourney"><div class="ico">🏆</div><div><b>البطولة</b><span>٤ أو ٨ فرق بنظام خروج المغلوب حتى النهائي والبطل</span></div></button>
+      <button class="mode" data-mode="solo"><div class="ico">🎯</div><div><b>تدريب فردي</b><span>لاعب واحد ضد الأسئلة: نقاط وسلاسل وأفضل نتيجة شخصية</span></div></button>
     </div>
     <div class="card floor-players hidden" id="floorPlayers"></div>
+    <div class="card hidden" id="soloBox" style="padding:20px">
+      <div class="lbl" style="margin-bottom:10px">🎯 اسم اللاعب</div>
+      <input class="field" id="soloName" maxlength="22" placeholder="اسمك أو لقبك" style="max-width:340px">
+      <p style="color:var(--muted);font-weight:600;margin-top:10px">عدد الأسئلة = ضعف «عدد الأسئلة لكل فريق»، بنفس الفئات والوقت المختارين بالأسفل. كل ٣ إجابات صحيحة متتالية = مكافأة 🔥 +50.</p>
+    </div>
+    <div class="card hidden" id="tourneyBox" style="padding:20px">
+      <div class="opt-row"><div class="lbl">🏆 عدد فرق البطولة</div><div class="seg" data-k="tCount"><button data-v="4">4 فرق</button><button data-v="8">8 فرق</button></div></div>
+      <div class="lbl" style="margin:6px 0 10px">أسماء الفرق</div>
+      <div class="tnames" id="tNames"></div>
+      <p style="color:var(--muted);font-weight:600;margin-top:10px">كل مباراة بنظام «الجولات السريعة» وبعدد الأسئلة المختار بالأسفل، والفائز يتأهل حتى النهائي.</p>
+    </div>
     <div class="teams" id="teamsBox">
       <div class="card team" id="teamA"></div>
       <div class="vs">VS</div>
@@ -686,6 +724,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
         <div class="opt-row"><div class="lbl">🧩 نوع الأسئلة</div><div class="seg" data-k="types"><button data-v="all">الكل</button><button data-v="mc">4 خيارات</button><button data-v="tf">صح / خطأ</button></div></div>
         <div class="opt-row" id="rowDiff"><div class="lbl">📈 الصعوبة</div><div class="seg" data-k="diff"><button data-v="0">منوّعة</button><button data-v="1">سهلة</button><button data-v="2">متوسطة</button><button data-v="3">صعبة</button></div></div>
         <div class="toggle" id="rowSteal"><span>🦅 فرصة السرقة للفريق الآخر عند الخطأ</span><button class="switch" data-k="steal"></button></div>
+        <div class="toggle hidden" id="rowPhoneBuzz"><span>📱 جرس الجوالات — غرفة لحظية يضغط منها اللاعبون</span><button class="switch" data-k="phoneBuzz"></button></div>
         <div class="toggle"><span>🖼️ تضمين أسئلة الصور</span><button class="switch" data-k="images"></button></div>
         <div class="toggle"><span>⭐ أسئلة ذهبية مفاجئة بنقاط مضاعفة</span><button class="switch" data-k="golden"></button></div>
         <div class="toggle"><span>🔥 جولة حاسمة: آخر سؤالين ×2</span><button class="switch" data-k="final"></button></div>
@@ -703,6 +742,8 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
     <div class="scorebar" id="scorebar"></div>
     <div class="progress"><i id="prog"></i></div>
     <div class="tug" id="tug"></div>
+    <div id="tourneyView" class="hidden"></div>
+    <div id="soloView" class="hidden"></div>
     <div id="boardView" class="hidden"></div>
     <div id="floorView" class="hidden"></div>
     <div id="climbView" class="hidden"></div>
@@ -725,7 +766,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 4.0.1</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.0</div>
 
 <script src="bank.js"></script>
 <script>
@@ -870,6 +911,9 @@ const SFX={
   steal(){for(let i=0;i<3;i++){tone(620,.32,'sawtooth',.045,i*.34,{slide:380,lp:2200});}bell(1568,.6,.05,1.05)},
   golden(){[0,2,4,7,9,12,14,16,19,21,24].forEach((s,i)=>bell(659*Math.pow(2,s/12),.9,.05,i*.055,.5));noise(1.4,.03,0,9000,1,'highpass',{attack:.4,rev:.5})},
   final(){[0,.42,.84].forEach((d,i)=>{kick(d,.7);tone(55,.6,'sine',.18,d,{rev:.3});noise(.25,.06,d,300,1,'lowpass')});chord([110,165,220],1.6,'sawtooth',.04,1.26,{lp:900,attack:.1,rev:.4});bell(220,2,.08,1.26)},
+  notify(){bell(1319,.35,.05);bell(1760,.4,.04,.07)},
+  turn(){tone(740,.09,'sine',.06,0,{rev:.1});tone(988,.1,'sine',.05,.06,{rev:.1})},
+  fanfare(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>{tone(f,.24,'triangle',.08,i*.13,{rev:.3});bell(f*2,.3,.03,i*.13)});kick(.8,.5)},
   buzz0(){tone(415,.42,'square',.08,0,{lp:2500});tone(523,.42,'square',.06,0,{lp:2500});kick(0,.3)},
   buzz1(){tone(311,.42,'sawtooth',.08,0,{lp:2200});tone(392,.42,'sawtooth',.06,0,{lp:2200});kick(0,.3)},
   streak(){tone(300,.45,'square',.05,0,{slide:1100,lp:3500});[1047,1319,1568,2093].forEach((f,i)=>bell(f,.5,.05,.35+i*.06))},
@@ -1035,7 +1079,7 @@ function showRules(){
 }
 $('#btnRules').onclick=showRules;$('#rulesBtn').onclick=showRules;
 /* ========= الإعداد ========= */
-const DEF={floorTime:45,floorTeams:false,floorPlayers:[{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1},{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1}],mode:'classic',perTeam:10,boardRows:1,timer:30,types:'all',diff:0,steal:true,images:true,golden:true,final:true,cats:Object.keys(CATS),
+const DEF={phoneBuzz:false,soloName:'',tCount:4,tNames:['','','','','','','',''],floorTime:45,floorTeams:false,floorPlayers:[{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1},{name:'',cat:'auto',team:0},{name:'',cat:'auto',team:1}],mode:'classic',perTeam:10,boardRows:1,timer:30,types:'all',diff:0,steal:true,images:true,golden:true,final:true,cats:Object.keys(CATS),
   teams:[{name:'الصقور',color:COLORS[0],icon:'🦅',members:['','']},{name:'الأسود',color:COLORS[1],icon:'🦁',members:['','']}]};
 let S=Object.assign(structuredClone(DEF),store.get('setup',{}));
 if(S.cats.some(c=>c==='gulf'||c==='syria')&&!S.cats.includes('series'))S.cats.push('series');
@@ -1046,11 +1090,18 @@ S.teams.forEach((t,i)=>{if(t.color==='#b28cff')t.color=i?'#3fb5ff':'#ff5d8f'});
 const save=()=>store.set('setup',S);
 
 function initSetup(){
+  registerExtraCats();
   $$('#modes .mode').forEach(b=>{b.classList.toggle('on',b.dataset.mode===S.mode);b.onclick=()=>{S.mode=b.dataset.mode;save();SFX.click();initSetup()}});
   $('#rowCount').classList.toggle('hidden',S.mode==='board');$('#rowBoard').classList.toggle('hidden',S.mode!=='board');$('#rowDiff').classList.toggle('hidden',S.mode==='board');$('#rowSteal').classList.toggle('hidden',S.mode==='buzzer'||S.mode==='floor'||S.mode==='climb');const fl=S.mode==='floor',cl=S.mode==='climb'||S.mode==='letters';if(S.mode==='letters')$('#rowSteal').classList.add('hidden');$('#rowFloor').classList.toggle('hidden',!fl);$('#rowTimer').classList.toggle('hidden',fl);if(fl||cl){$('#rowCount').classList.add('hidden');$('#rowDiff').classList.add('hidden')}
+  $('#rowPhoneBuzz').classList.toggle('hidden',S.mode!=='buzzer');
+  const isSolo=S.mode==='solo',isT=S.mode==='tourney';
+  if(isSolo||isT){$('#rowSteal').classList.add('hidden');$('#rowCount').classList.remove('hidden');$('#rowDiff').classList.remove('hidden')}
+  $('#soloBox').classList.toggle('hidden',!isSolo);$('#tourneyBox').classList.toggle('hidden',!isT);
+  if(isSolo){const sn=$('#soloName');sn.value=S.soloName||'';sn.oninput=e=>{S.soloName=e.target.value;save()}}
+  if(isT)renderTourneyNames();
   $('#vol').value=volume;$('#vol').oninput=e=>setVolume(+e.target.value);$('#vol').onchange=()=>SFX.ok();
   renderTeam(0);renderTeam(1);
-  const isC=S.mode==='climb',isF=S.mode==='floor'||isC;$('#teamsBox').classList.toggle('hidden',isC||(isF&&!S.floorTeams));$('#teamsBox').classList.toggle('floor-mode',isF);$('#floorPlayers').classList.toggle('hidden',!isF);if(isF)renderFloorPlayers();
+  const isC=S.mode==='climb',isF=S.mode==='floor'||isC;$('#teamsBox').classList.toggle('hidden',isC||isSolo||isT||(isF&&!S.floorTeams));$('#teamsBox').classList.toggle('floor-mode',isF);$('#floorPlayers').classList.toggle('hidden',!isF);if(isF)renderFloorPlayers();
   const counts={};BANK.forEach(q=>counts[q.c]=(counts[q.c]||0)+1);
   const sel=S.cats.length,totalQ=S.cats.reduce((a,c)=>a+(counts[c]||0),0);
   $('#cats').innerHTML=CAT_GROUPS.map(g=>{const all=g.k.every(c=>S.cats.includes(c));return `<section class="cgroup"><div class="cg-head"><span>${g.e} ${g.n}</span><button class="cg-toggle" data-g="${g.n}">${all?'إلغاء المجموعة':'تحديد المجموعة'}</button></div>
@@ -1066,6 +1117,14 @@ function initSetup(){
   const used=new Set(store.get('used',[]));
   $('#poolInfo').textContent=`الأسئلة المتاحة بهذه الإعدادات: ${pool.length} سؤالًا — لم يُطرح منها بعد: ${pool.filter(q=>!used.has(q.id)).length}`;
   $('#startBtn').onclick=startGame;
+  $('#histBtn').onclick=showHistory;
+}
+const EXTRA_CATS={ahsa:{n:'الأحساء والخليج',e:'🌴',c:'#2fd17a'},folk:{n:'أمثال وألغاز شعبية',e:'🪔',c:'#e1a84b'}};
+function registerExtraCats(){if(typeof BANK==='undefined'||!BANK)return;for(const k of Object.keys(EXTRA_CATS))if(!CATS[k]&&BANK.some(q=>q.c===k)){CATS[k]=EXTRA_CATS[k];const g=CAT_GROUPS[1];if(g&&!g.k.includes(k))g.k.push(k);if(!S.cats.includes(k)){S.cats.push(k);save()}}}
+function renderTourneyNames(){
+  const box=$('#tNames');if(!box)return;const n=S.tCount||4;
+  box.innerHTML=Array.from({length:n},(_,i)=>`<input class="field tname-in" data-i="${i}" maxlength="22" value="${esc(S.tNames[i]||'')}" placeholder="الفريق ${i+1}">`).join('');
+  box.querySelectorAll('.tname-in').forEach(x=>x.oninput=e=>{S.tNames[+e.target.dataset.i]=e.target.value;save()});
 }
 
 function renderFloorPlayers(){
@@ -1121,7 +1180,12 @@ function pickCrest(i){
   };
   draw();m.onclick=e=>{if(e.target===m){m.remove();renderTeam(i)}};
 }
-function toast(msg){const d=document.createElement('div');d.className='float-pts';d.style.cssText='left:50%;top:40%;font-family:Tajawal;font-size:1.2rem;font-weight:800;color:#fff;background:rgba(0,0,0,.75);padding:12px 20px;border-radius:14px;animation:fadeUp .3s';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function toast(msg,type='info'){
+  let box=$('#toasts');if(!box){box=document.createElement('div');box.id='toasts';document.body.appendChild(box)}
+  while(box.children.length>=3)box.firstChild.remove();
+  const d=document.createElement('div');d.className='toast '+type;d.textContent=msg;box.appendChild(d);
+  if(type!=='err')SFX.notify();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),320)},2600);
+}
 
 function filterPool(useDiff=true){
   return BANK.filter(q=>S.cats.includes(q.c)&&(S.types==='all'||q.t===S.types)&&(S.images||!q.img)&&(!useDiff||S.mode==='board'||!S.diff||q.d===S.diff));
@@ -1142,6 +1206,9 @@ function startGame(){
   if(teams[0].name===teams[1].name)teams[1].name+=' 2';
   document.documentElement.style.setProperty('--a',teams[0].color);document.documentElement.style.setProperty('--b',teams[1].color);
   const pool=filterPool();
+  if(S.mode==='solo')return startSolo();
+  if(S.mode==='tourney')return startTourney();
+  $('#soloView').classList.add('hidden');$('#tourneyView').classList.add('hidden');
   if(S.mode==='floor')return startFloor(teams);
   if(S.mode==='climb')return startClimb(teams);
   if(S.mode==='letters')return startLetters(teams);
@@ -1166,6 +1233,7 @@ function startGame(){
     G.goldenTiles=new Set(S.golden?shuffle(keys).slice(0,Math.max(1,Math.round(keys.length/9))):[]);
   }
   SFX.start();Music.tense(false);Music.start();show('game');renderScore();
+  if(G.mode==='buzzer')startPhoneBuzz();
   if(G.mode==='board')setTimeout(renderBoard,300);else setTimeout(nextRound,900);
 }
 const MODE_NAME={classic:'الجولات السريعة',buzzer:'جرس السرعة',board:'لوحة التحدي'};
@@ -1253,7 +1321,7 @@ function ask(q,forceD){
   typeText($('#qText'),q.t==='tf'?'صح أم خطأ؟ '+q.q:q.q);
   renderImg(q);renderAnswers();$('#feedback').innerHTML='';
   $('#qView').classList.remove('screen');void $('#qView').offsetWidth;$('#qView').classList.add('screen');
-  if(G.mode==='buzzer'){$('#answers').classList.add('locked');$('#lifelines').innerHTML='';renderBuzzers(true);startTimer(S.timer?Math.min(S.timer,20):20,noBuzz)}
+  if(G.mode==='buzzer'){$('#answers').classList.add('locked');$('#lifelines').innerHTML='';renderBuzzers(true);pbState('buzz');startTimer(S.timer?Math.min(S.timer,20):20,noBuzz)}
   else{renderBuzzers(false);renderLifelines();startTimer(S.timer)}
 }
 function renderImg(q){imgInto($('#qImg'),q)}
@@ -1274,18 +1342,19 @@ function renderBuzzers(on){
   const box=$('#buzzers');if(!on){box.innerHTML='';box.classList.add('hidden');return}
   box.classList.remove('hidden');const [A,B]=G.teams;
   box.innerHTML=`<button class="buzz" data-t="0" style="--tc:${A.color}"><span class="bi">🔔</span>${ic(A.icon)} ${esc(A.name)}<small>🎤 ${esc(playerOf(A))} · مفتاح L أو →</small></button><button class="buzz" data-t="1" style="--tc:${B.color}"><span class="bi">🔔</span>${ic(B.icon)} ${esc(B.name)}<small>🎤 ${esc(playerOf(B))} · مفتاح A أو ←</small></button>`;
+  if(PB){const bar=document.createElement('div');bar.className='pbuzz';bar.id='pbuzz';bar.style.gridColumn='1/-1';bar.innerHTML=pbBarHTML();box.prepend(bar)}
   box.querySelectorAll('.buzz').forEach(b=>b.onpointerdown=e=>{e.preventDefault();buzz(+b.dataset.t)});
 }
 function buzz(team){
   if(!Q||Q.done||Q.phase!=='buzz')return;
-  Q.phase='answer';stopTimer();G.cur=team;const t=G.teams[team];
+  Q.phase='answer';stopTimer();G.cur=team;const t=G.teams[team];pbState('answer',{by:t.name});
   SFX['buzz'+team]();flash(t.color);vib(120);
   const btn=$(`#buzzers .buzz[data-t="${team}"]`);if(btn)btn.classList.add('hit');
   setTimeout(()=>{renderBuzzers(false);$('#answers').classList.remove('locked');
     $('#turnbar').innerHTML=`<span class="pill" style="--tc:${t.color}">🔔 ${ic(t.icon)} ${esc(t.name)} ضغط أولًا!</span><span class="pill player">🎤 ${esc(playerOf(t))}</span>`;
     renderScore();Q.t0=Date.now();startTimer(S.timer||15)},350);
 }
-function noBuzz(){SFX.timeup();renderBuzzers(false);$('#answers').classList.remove('locked');$$('#answers .ans').forEach(b=>b.disabled=true);revealRight();finish(-1,false,'⌛ لم يضغط أي فريق الجرس!')}
+function noBuzz(){SFX.timeup();toast('⌛ انتهى وقت الجرس دون أن يضغط أحد — سؤال جديد','err');renderBuzzers(false);$('#answers').classList.remove('locked');$$('#answers .ans').forEach(b=>b.disabled=true);revealRight();finish(-1,false,'⌛ لم يضغط أي فريق الجرس!')}
 function renderLifelines(){
   const t=G.teams[Q.stealing?1-G.cur:G.cur];
   const L=$('#lifelines');
@@ -1332,7 +1401,7 @@ function choose(i){
 function resolve(i){
   const team=Q.stealing?1-G.cur:G.cur,t=G.teams[team],o=Q.opts[i];
   const btn=$(`#answers .ans[data-i="${i}"]`);
-  const player=(G.mode==='buzzer'||!Q.stealing)?playerOf(t):null;
+  const player=playerOf(t);
   const secs=(Date.now()-Q.t0)/1000-1;
   if(o.ok){
     btn.classList.add('right');SFX.ok();flash('rgba(34,211,154,.55)');vib(60);
@@ -1392,7 +1461,7 @@ function offerSteal(msg){
   $('#skipSteal').onclick=()=>{SFX.aww();revealRight();finish(G.cur,false,'الإجابة الصحيحة موضحة باللون الأخضر')};
 }
 function finish(team,ok,msg){
-  Q.done=true;stopTimer();
+  Q.done=true;stopTimer();pbState('idle');if(!ok)revealRight();
   if(G.mode==='board')G.board.cells[G.tile]=ok?(team===0?'a':'b'):'x';
   G.num++;renderScore();
   $('#lifelines').innerHTML='';renderBuzzers(false);$('#answers').classList.remove('locked');
@@ -1536,6 +1605,7 @@ function floorEnd(){
    ${win===-2?'':`<div class="awards"><div class="mvp">${win<0?'🤝 تعادل الفريقان في عدد المربعات':'🏆 الفريق الفائز: '+esc(G.teams[win].name)+' ('+G.teams[win].score+' مربعات)'}</div></div>`}
    <div class="card floor-rank">${rank.map((p,i)=>`<div style="--pc:${p.color}"><span class="rk">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</span><span class="dot"></span><b>${esc(p.name)}</b><small>${p.team>=0?esc(G.teams[p.team].name):CATS[p.pref]?CATS[p.pref].e+' '+CATS[p.pref].n:''}</small><span class="st">🟦 ${owned(p.id)} · ⚔️ ${p.wins} فوز</span></div>`).join('')}</div>
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><button class="btn btn-gold btn-lg" id="again">🔁 حرب جديدة</button><button class="btn btn-ghost btn-lg" id="toSetup">⚙️ تعديل اللاعبين والإعدادات</button></div></div>`;
+  recordHist({mode:'floor',winner:champ.name,score:owned(champ.id)+' مربعات',detail:'حرب المربعات · '+F.P.length+' متسابقين'});
   show('results');SFX.win();confetti(champ.color);
   $('#again').onclick=startGame;$('#toSetup').onclick=()=>{SFX.click();initSetup();show('setup')};
 }
@@ -1657,6 +1727,7 @@ function climbEnd(){
   $('#results').innerHTML=`<div class="results"><div class="trophy">🏔️</div><h2>${champ&&champ.score?'الأعلى صعودًا: '+esc(champ.name):'انتهى صعود القمة'}</h2>
    <div class="card floor-rank">${P.map((p,i)=>`<div style="--pc:${p.color}"><span class="rk">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</span><b>${esc(p.name)}</b><small>${p.level===12?'🏆 بلغ القمة':'وصل إلى المستوى '+p.level}</small><span class="st">${p.score} نقطة</span></div>`).join('')}</div>
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><button class="btn btn-gold btn-lg" id="again">🔁 صعود جديد</button><button class="btn btn-ghost btn-lg" id="toSetup">⚙️ تعديل المتسابقين</button></div></div>`;
+  if(champ)recordHist({mode:'climb',winner:champ.name,score:champ.score+' نقطة',detail:'صعود القمة · مستوى '+champ.level});
   show('results');if(champ&&champ.score){SFX.win();confetti(champ.color)}else SFX.tie();
   $('#again').onclick=startGame;$('#toSetup').onclick=()=>{SFX.click();initSetup();show('setup')};
 }
@@ -1782,6 +1853,7 @@ function lettersEnd(){
   $('#results').innerHTML=`<div class="results"><div class="trophy">${win<0?'🤝':'🏆'}</div><h2>${win<0?'تعادل في درب الحروف!':'الفوز لـ '+esc(G.teams[win].name)+' '+ic(G.teams[win].icon)}</h2>
    <div class="final ${win===0?'win-a':win===1?'win-b':''}">${card(A,0)}${card(B,1)}</div>
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-gold btn-lg" id="again">🔁 مباراة حروف جديدة</button><button class="btn btn-ghost btn-lg" id="toSetup">⚙️ تعديل الفرق والإعدادات</button></div></div>`;
+  recordHist({mode:'letters',winner:win<0?'تعادل':G.teams[win].name,score:L.wins[0]+' - '+L.wins[1],detail:G.teams.map(t=>t.name).join(' × ')});
   show('results');if(win>=0){SFX.win();confetti(G.teams[win].color)}else SFX.tie();
   $('#again').onclick=startGame;$('#toSetup').onclick=()=>{SFX.click();initSetup();show('setup')};
 }
@@ -1802,9 +1874,181 @@ function endGame(){
   $('#results').innerHTML=`<div class="results"><div class="trophy">${win<0?'🤝':'🏆'}</div><h2>${win<0?'تعادل مثير!':'الفوز لـ '+esc(G.teams[win].name)+' '+ic(G.teams[win].icon)}</h2>
   <div class="awards">${mvp?`<div class="mvp">⭐ نجم المباراة: ${esc(mvp.n)} (${esc(mvp.t.name)}) — ${mvp.c} إجابات صحيحة</div>`:''}${G.fast?`<div class="mvp">⚡ أسرع إجابة: ${esc(G.fast.n)} (${esc(G.fast.t.name)}) — ${G.fast.s.toFixed(1)} ثانية</div>`:''}</div>
   <div class="final ${win===0?'win-a':win===1?'win-b':''}">${card(A,'ta')}${card(B,'tb')}</div>
-  <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-gold btn-lg" id="again">🔁 مباراة جديدة بنفس الفرق</button><button class="btn btn-ghost btn-lg" id="toSetup">⚙️ تعديل الفرق والإعدادات</button></div></div>`;
+  <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-gold btn-lg" id="again">🔁 مباراة جديدة بنفس الفرق</button><button class="btn btn-ghost btn-lg" id="shareBtn">📸 مشاركة النتيجة</button>${G.tourney?'<button class="btn btn-gold btn-lg" id="tourNext">🏆 متابعة البطولة</button>':''}<button class="btn btn-ghost btn-lg" id="toSetup">⚙️ تعديل الفرق والإعدادات</button></div></div>`;
   Music.stop();show('results');if(win>=0){SFX.win();confetti(G.teams[win].color)}else SFX.tie();
-  $('#again').onclick=startGame;$('#toSetup').onclick=()=>{SFX.click();initSetup();show('setup')};
+  if(!G.tourney)recordHist({mode:G.mode,winner:win<0?'تعادل':G.teams[win].name,score:A.score+' - '+B.score,detail:G.teams.map(t=>t.name).join(' × ')});
+  $('#shareBtn').onclick=()=>{SFX.pop();shareResult({title:'تحدّي العقول',winner:win<0?'🤝 تعادل مثير!':'🏆 الفائز: '+G.teams[win].name,score:A.name+' '+A.score+' — '+B.score+' '+B.name,sub:(mvp?'⭐ نجم المباراة: '+mvp.n+' ('+mvp.c+' صحيحة)':'')+' · '+MODE_AR[G.mode]})};
+  $('#again').onclick=()=>{if(G.tourney)return playMatch();startGame()};
+  $('#toSetup').onclick=()=>{SFX.click();initSetup();show('setup')};
+  const tn=$('#tourNext');if(tn)tn.onclick=()=>{SFX.fanfare();const m=TOUR.rounds[TOUR.rounds.length-1][TOUR.cur];if(win<0){toast('🤝 تعادل — أعد المباراة لفضّ التعادل','err');return}m.w=win===0?m.a:m.b;tourneyAdvance()};
+}
+
+/* ========= 5.0: سجل الأبطال + مشاركة النتيجة ========= */
+const MODE_AR={classic:'الجولات السريعة',buzzer:'جرس السرعة',board:'لوحة التحدي',floor:'حرب المربعات',climb:'صعود القمة',letters:'درب الحروف',tourney:'البطولة',solo:'تدريب فردي'};
+function recordHist(h){try{const a=store.get('history',[]);a.unshift({d:Date.now(),...h});store.set('history',a.slice(0,60))}catch{}}
+function showHistory(){
+  SFX.click();const a=store.get('history',[]);
+  const since=Date.now()-30*864e5,wins={};a.filter(h=>h.d>since&&h.winner&&h.winner!=='تعادل').forEach(h=>wins[h.winner]=(wins[h.winner]||0)+1);
+  const champ=Object.entries(wins).sort((x,y)=>y[1]-x[1])[0];
+  const m=document.createElement('div');m.className='modal';document.body.appendChild(m);
+  m.innerHTML=`<div class="card" style="max-width:640px;width:100%"><h3 style="font-size:1.5rem;margin-bottom:6px">🏆 سجل الأبطال</h3>
+  ${champ?`<div class="mvp" style="display:flex">👑 بطل آخر ٣٠ يومًا: ${esc(champ[0])} — ${champ[1]} فوز</div>`:'<p style="color:var(--muted);font-weight:700">لا مباريات مسجلة بعد — العب مباراة وستظهر هنا.</p>'}
+  <div style="max-height:46vh;overflow:auto;margin-top:8px">${a.map(h=>`<div class="hist-row"><span>${h.winner==='تعادل'?'🤝':'🏆'} <b>${esc(h.winner||'')}</b> <small>· ${esc(MODE_AR[h.mode]||h.mode||'')}</small></span><span><b>${esc(h.score||'')}</b> <small>${new Date(h.d).toLocaleDateString('ar-SA')}</small></span></div>`).join('')||''}</div>
+  <div class="row" style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">${a.length?'<button class="btn btn-ghost" id="histClear">🗑️ مسح السجل</button>':''}<button class="btn btn-gold" id="histClose">إغلاق</button></div></div>`;
+  m.querySelector('#histClose').onclick=()=>m.remove();
+  const hc=m.querySelector('#histClear');if(hc)hc.onclick=()=>{store.set('history',[]);m.remove();toast('تم مسح سجل الأبطال','ok')};
+  m.onclick=e=>{if(e.target===m)m.remove()};
+}
+function shareResult({title,winner,score,sub}){
+  const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,1200,900);g.addColorStop(0,'#fdfcf9');g.addColorStop(.6,'#f7f4ec');g.addColorStop(1,'#eef6f3');x.fillStyle=g;x.fillRect(0,0,1200,900);
+  x.fillStyle='#0d9488';x.fillRect(0,0,1200,170);
+  x.fillStyle='rgba(20,184,166,.14)';for(let i=0;i<26;i++){x.beginPath();x.arc(Math.random()*1200,200+Math.random()*700,3+Math.random()*5,0,7);x.fill()}
+  x.textAlign='center';x.fillStyle='#fff';x.font='900 74px Tajawal, sans-serif';x.fillText('🧠 '+title,600,112);
+  x.fillStyle='#10243e';x.font='900 66px Tajawal, sans-serif';wrapTxt(x,winner,600,330,1040,80);
+  x.fillStyle='#0f766e';x.font='900 92px Tajawal, sans-serif';x.fillText(score,600,520);
+  x.fillStyle='#5b7186';x.font='700 40px Tajawal, sans-serif';wrapTxt(x,sub||'',600,640,1000,56);
+  x.fillStyle='#f59e0b';x.font='900 120px Tajawal, sans-serif';x.fillText('🏆',600,810);
+  x.fillStyle='#7b8fa3';x.font='700 30px Tajawal, sans-serif';x.fillText(new Date().toLocaleDateString('ar-SA')+' · بوابة المسابقات الثقافية',600,868);
+  c.toBlob(async b=>{const f=new File([b],'natija.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'نتيجة تحدي العقول'});return}catch{}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='natija.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('📸 تم تنزيل صورة النتيجة — شاركها في قروبكم','ok')},'image/png');
+}
+function wrapTxt(x,t,cx,y,mw,lh){const words=String(t).split(' ');let line='',yy=y;for(const w of words){const test=line?line+' '+w:w;if(x.measureText(test).width>mw&&line){x.fillText(line,cx,yy);yy+=lh;line=w}else line=test}if(line)x.fillText(line,cx,yy)}
+
+/* ========= 5.0: التدريب الفردي ========= */
+let SO=null,soloInt=null;
+function soloStopTimer(){clearInterval(soloInt);soloInt=null}
+function startSolo(){
+  const pool=filterPool(),n=S.perTeam*2;
+  if(pool.length<n){toast('عدد الأسئلة المتاحة غير كافٍ','err');return}
+  SO={name:(S.soloName||'').trim()||'المتدرب',qs:takeFresh(pool,n),i:0,score:0,correct:0,wrong:0,streak:0,best:0,lock:false};
+  SFX.start();Music.tense(false);Music.start();show('game');
+  ['#boardView','#floorView','#climbView','#lettersView','#qView','#tourneyView'].forEach(s=>$(s).classList.add('hidden'));
+  $('#soloView').classList.remove('hidden');$('#tug').innerHTML='';
+  soloNext();
+}
+function soloNext(){
+  soloStopTimer();
+  if(SO.i>=SO.qs.length)return soloEnd();
+  const q=SO.qs[SO.i];markUsed(q);SO.lock=false;
+  const opts=q.t==='tf'?[{text:'صح',v:true,ok:q.a===true},{text:'خطأ',v:false,ok:q.a===false}]:shuffle(q.o.map((o,i)=>({text:o,ok:i===0})));
+  SO.opts=opts;const cat=CATS[q.c];
+  $('#scorebar').innerHTML=`<div class="sc turn" style="--tc:#0d9488"><div style="min-width:0"><div class="nm">🎯 ${esc(SO.name)}</div><div class="lives">تدريب فردي</div></div><div class="pts">${SO.score}</div></div><div class="mid"><div class="q-no">${SO.i+1} / ${SO.qs.length}</div><small>تدريب فردي</small></div><div class="sc"><div style="min-width:0"><div class="nm">🔥 السلسلة</div><div class="lives">الأفضل: ${SO.best}</div></div><div class="pts">${SO.streak}</div></div>`;
+  $('#prog').style.width=(SO.i/SO.qs.length*100)+'%';
+  $('#soloView').innerHTML=`<div class="card qcard"><div class="qmeta"><span class="cat" style="--cc:${cat.c}">${cat.e} ${cat.n}</span><span class="pill" id="soloTimer">${S.timer?('⏱️ '+S.timer):'بلا وقت'}</span><span class="diff">${'★'.repeat(q.d)}<span style="opacity:.25">${'★'.repeat(3-q.d)}</span> ${PTS(q.d)}</span></div>
+  <div class="qtext">${q.t==='tf'?'صح أم خطأ؟ ':''}${esc(q.q)}</div><div class="qimg" id="soloImg"></div>
+  <div class="answers">${opts.map((o,i)=>`<button class="ans" data-i="${i}"><span class="k">${LETTERS[i]}</span><span>${o.v===true?'✔️ صح':o.v===false?'✖️ خطأ':esc(o.text)}</span></button>`).join('')}</div>
+  <div id="soloFb"></div></div>`;
+  imgInto($('#soloImg'),q);
+  $$('#soloView .ans').forEach(b=>b.onclick=()=>soloChoose(+b.dataset.i));
+  if(S.timer){SO.tleft=S.timer;const el=$('#soloTimer');soloInt=setInterval(()=>{SO.tleft=Math.max(0,SO.tleft-.1);el.textContent='⏱️ '+Math.ceil(SO.tleft);el.style.color=SO.tleft<=5?'#e11d48':'';if(SO.tleft<=0){soloStopTimer();soloTimeout()}},100)}
+}
+function soloChoose(i){
+  if(!SO||SO.lock)return;SO.lock=true;soloStopTimer();
+  const q=SO.qs[SO.i],o=SO.opts[i],btn=$(`#soloView .ans[data-i="${i}"]`);
+  $$('#soloView .ans').forEach(b=>b.disabled=true);
+  if(o.ok){btn.classList.add('right');SFX.ok();flash('rgba(34,211,154,.5)');SO.streak++;SO.best=Math.max(SO.best,SO.streak);const bonus=SO.streak%3===0?50:0;const pts=PTS(q.d)+bonus;SO.score+=pts;SO.correct++;
+    $('#soloFb').innerHTML=`<div class="feedback ok"><div>🎉 إجابة صحيحة! +${pts}${bonus?' (تشمل 🔥 مكافأة سلسلة +50)':''}</div><div class="row"><button class="btn btn-gold" id="soloNext">${SO.i+1>=SO.qs.length?'🏆 النتيجة':'التالي ⬅️'}</button></div></div>`;
+  }else{btn.classList.add('wrong');SFX.bad();flash('rgba(255,77,109,.5)');SO.streak=0;SO.wrong++;SO.opts.forEach((oo,k)=>{if(oo.ok)$(`#soloView .ans[data-i="${k}"]`).classList.add('right')});
+    $('#soloFb').innerHTML=`<div class="feedback no"><div>❌ إجابة خاطئة — الصحيحة مظللة بالأخضر</div><div class="row"><button class="btn btn-gold" id="soloNext">${SO.i+1>=SO.qs.length?'🏆 النتيجة':'التالي ⬅️'}</button></div></div>`}
+  $('#soloNext').onclick=()=>{SFX.click();SO.i++;soloNext()};
+}
+function soloTimeout(){
+  if(!SO||SO.lock)return;SO.lock=true;SFX.timeup();SO.streak=0;SO.wrong++;
+  $$('#soloView .ans').forEach(b=>b.disabled=true);SO.opts.forEach((oo,k)=>{if(oo.ok)$(`#soloView .ans[data-i="${k}"]`).classList.add('right')});
+  $('#soloFb').innerHTML=`<div class="feedback no"><div>⌛ انتهى الوقت! الصحيحة مظللة بالأخضر</div><div class="row"><button class="btn btn-gold" id="soloNext">${SO.i+1>=SO.qs.length?'🏆 النتيجة':'التالي ⬅️'}</button></div></div>`;
+  $('#soloNext').onclick=()=>{SFX.click();SO.i++;soloNext()};
+}
+function soloEnd(){
+  soloStopTimer();Music.stop();
+  recordHist({mode:'solo',winner:SO.name,score:SO.score+' نقطة',detail:'✔️ '+SO.correct+' · ✖️ '+SO.wrong+' · 🔥 أفضل سلسلة '+SO.best});
+  const prevBest=store.get('soloBest',0);const isRecord=SO.score>prevBest;if(isRecord)store.set('soloBest',SO.score);
+  $('#results').innerHTML=`<div class="results"><div class="trophy">🎯</div><h2>انتهى التدريب يا ${esc(SO.name)}!</h2>
+  ${isRecord?'<div class="awards"><div class="mvp">🌟 رقم قياسي شخصي جديد!</div></div>':''}
+  <div class="final" style="grid-template-columns:1fr"><div class="card" style="--tc:#0d9488"><div class="big">${SO.score}</div><div style="color:var(--muted);font-weight:700">✔️ ${SO.correct} صحيحة · ✖️ ${SO.wrong} خاطئة · 🔥 أطول سلسلة ${SO.best} · 🏅 أفضل نتيجة سابقة: ${Math.max(prevBest,SO.score)}</div></div></div>
+  <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-gold btn-lg" id="soloAgain">🔁 تدريب جديد</button><button class="btn btn-ghost btn-lg" id="soloShare">📸 مشاركة النتيجة</button><button class="btn btn-ghost btn-lg" id="soloSetup">⚙️ الإعدادات</button></div></div>`;
+  show('results');SFX.win();confetti('#0d9488',140);
+  $('#soloAgain').onclick=startSolo;$('#soloSetup').onclick=()=>{SFX.click();initSetup();show('setup')};
+  $('#soloShare').onclick=()=>shareResult({title:'تحدّي العقول — تدريب فردي',winner:'🎯 '+SO.name,score:SO.score+' نقطة',sub:'✔️ '+SO.correct+' صحيحة · 🔥 أطول سلسلة '+SO.best});
+}
+
+/* ========= 5.0: البطولة ========= */
+let TOUR=null;const T_ICONS=['🦅','🦁','🐺','🦈','🔥','👑','⚡','💎'];
+const stageName=(total,roundIdx,roundsCount)=>{const left=roundsCount-roundIdx;return left===1?'النهائي':left===2?'نصف النهائي':'ربع النهائي'};
+function startTourney(){
+  const n=S.tCount||4,names=Array.from({length:n},(_,i)=>(S.tNames[i]||'').trim()||('الفريق '+(i+1)));
+  if(new Set(names).size<names.length){toast('أسماء الفرق مكررة — ميّز كل فريق باسم','err');return}
+  TOUR={teams:names.map((name,i)=>({name,color:COLORS[i%COLORS.length],icon:T_ICONS[i%T_ICONS.length]})),rounds:[],cur:0,champion:null};
+  const pairs=[];for(let i=0;i<n;i+=2)pairs.push({a:i,b:i+1,w:null});TOUR.rounds.push(pairs);
+  SFX.fanfare();showBracket();
+}
+function showBracket(){
+  show('game');['#boardView','#floorView','#climbView','#lettersView','#qView','#soloView'].forEach(s=>$(s).classList.add('hidden'));
+  $('#tourneyView').classList.remove('hidden');$('#tug').innerHTML='';
+  const rc=TOUR.rounds.length;
+  $('#scorebar').innerHTML=`<div class="mid" style="grid-column:1/-1"><div class="q-no">🏆 البطولة</div><small>${TOUR.champion!==null&&TOUR.champion!==undefined?'انتهت البطولة':stageName(TOUR.teams.length,rc-1,rc)}</small></div>`;$('#prog').style.width='0';
+  const slot=(idx,win)=>{const t=TOUR.teams[idx];return `<div class="slot ${win===true?'win':win===false?'lose':''}"><span>${t.icon}</span><span style="color:${t.color}">●</span><span>${esc(t.name)}</span>${win===true?'✔️':''}</div>`};
+  $('#tourneyView').innerHTML=`<div class="card" style="padding:22px"><h3 style="font-size:1.5rem;margin-bottom:14px">🏆 جدول البطولة</h3>
+  ${TOUR.rounds.map((pairs,ri)=>`<div class="brk-round" style="margin:12px 0 8px">${stageName(TOUR.teams.length,ri,rc)}</div><div class="brk">${pairs.map((m,mi)=>`<div class="match">${slot(m.a,m.w===null?null:m.w===m.a)}<span class="vsx2">VS</span>${slot(m.b,m.w===null?null:m.w===m.b)}${m.w===null&&(ri===rc-1&&mi===TOUR.cur)?'<button class="btn btn-gold play" id="playMatch">▶️ العب المباراة</button>':''}</div>`).join('')}</div>`).join('')}
+  ${TOUR.champion!==null&&TOUR.champion!==undefined?`<div style="text-align:center;margin-top:20px"><div class="trophy">🏆</div><h2>البطل: ${esc(TOUR.teams[TOUR.champion].name)} ${TOUR.teams[TOUR.champion].icon}</h2><div class="row" style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn btn-gold" id="tourShare">📸 مشاركة فوز البطل</button><button class="btn btn-ghost" id="tourSetup">⚙️ بطولة جديدة</button></div></div>`:''}
+  </div>`;
+  const pm=$('#playMatch');if(pm)pm.onclick=()=>{SFX.start();playMatch()};
+  if(TOUR.champion!==null&&TOUR.champion!==undefined){const ts=$('#tourShare');if(ts)ts.onclick=()=>shareResult({title:'تحدّي العقول — البطولة',winner:'🏆 البطل: '+TOUR.teams[TOUR.champion].name,score:TOUR.teams[TOUR.champion].icon+' '+TOUR.teams[TOUR.champion].name,sub:'بطولة '+TOUR.teams.length+' فرق · خروج المغلوب'});const tq=$('#tourSetup');if(tq)tq.onclick=()=>{SFX.click();initSetup();show('setup')}}
+}
+function playMatch(){
+  const m=TOUR.rounds[TOUR.rounds.length-1][TOUR.cur];
+  const mk=i=>{const t=TOUR.teams[i];return{name:t.name,color:t.color,icon:t.icon,shape:'shield',members:['كل الفريق'],score:0,streak:0,maxStreak:0,turn:0,correct:0,wrong:0,steals:0,life:{fifty:1,time:1,swap:1},stats:{}}};
+  const pool=filterPool(),n=S.perTeam*2;
+  if(pool.length<n+4){toast('عدد الأسئلة المتاحة غير كافٍ','err');return}
+  const picked=takeFresh(pool,Math.min(pool.length,n*3));const byCat={};picked.forEach(q=>(byCat[q.c]=byCat[q.c]||[]).push(q));
+  const order=[];const keys=shuffle(Object.keys(byCat));let i=0;while(order.length<picked.length){const k=keys[i++%keys.length];if(byCat[k].length)order.push(byCat[k].pop())}
+  G={teams:[mk(m.a),mk(m.b)],mode:'classic',cur:0,num:0,mult:1,disp:[0,0],fast:null,tourney:true,queue:order.slice(0,n),spare:order.slice(n),total:n,golden:new Set(S.golden?shuffle([...Array(n).keys()].filter(x=>x>=2&&!(S.final&&x>=n-2))).slice(0,Math.max(1,Math.round(n/7))):[])};
+  document.documentElement.style.setProperty('--a',G.teams[0].color);document.documentElement.style.setProperty('--b',G.teams[1].color);
+  $('#tourneyView').classList.add('hidden');Music.tense(false);Music.start();renderScore();setTimeout(nextRound,700);
+}
+function tourneyAdvance(){
+  const last=TOUR.rounds[TOUR.rounds.length-1];
+  if(TOUR.cur<last.length-1){TOUR.cur++;showBracket();return}
+  const winners=last.map(m=>m.w);
+  if(winners.length===1){TOUR.champion=winners[0];recordHist({mode:'tourney',winner:TOUR.teams[winners[0]].name,score:'🏆 البطل',detail:TOUR.teams.map(t=>t.name).join('، ')});showBracket();SFX.win();confetti(TOUR.teams[winners[0]].color);return}
+  const pairs=[];for(let i=0;i<winners.length;i+=2)pairs.push({a:winners[i],b:winners[i+1],w:null});
+  TOUR.rounds.push(pairs);TOUR.cur=0;showBracket();
+}
+
+/* ========= 5.0: جرس الجوالات (MQTT) ========= */
+let PB=null;
+function pbLoad(){return new Promise((res,rej)=>{if(window.mqtt)return res();const s=document.createElement('script');s.src='https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function startPhoneBuzz(){
+  if(PB||!S.phoneBuzz||G.mode!=='buzzer')return;
+  const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const code=Array.from({length:6},()=>CH[Math.floor(Math.random()*CH.length)]).join('');
+  PB={code,ready:false};
+  try{await pbLoad();
+    const cl=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'tahadi-host-'+code+'-'+Math.random().toString(36).slice(2,8),reconnectPeriod:3000});
+    PB.client=cl;
+    cl.on('connect',()=>{PB.ready=true;cl.subscribe('tahadi/buzz/'+code+'/press');pbState('idle');const b=$('#pbuzz');if(b)b.innerHTML=pbBarHTML()});
+    cl.on('message',(tp,pl)=>{try{const m=JSON.parse(pl.toString());if(Q&&!Q.done&&Q.phase==='buzz'&&(m.team===0||m.team===1)){toast('📱 '+(m.name||'لاعب')+' ضغط الجرس من جواله','ok');buzz(m.team)}}catch{}});
+  }catch{PB=null;toast('تعذّر تشغيل جرس الجوالات — الجرس على الشاشة يعمل كالمعتاد','err')}
+}
+function pbBarHTML(){return `📱 جرس الجوالات — الغرفة <code>${PB.code}</code> <small>من جوالك افتح رابط البوابة نفسه وأضف في آخره <b>?buzz=${PB.code}</b> ثم اختر فريقك واضغط الجرس</small>${PB.ready?'':' <small>(جارٍ الاتصال…)</small>'}`}
+function pbState(phase,extra){if(!PB||!PB.client||!G)return;try{PB.client.publish('tahadi/buzz/'+PB.code+'/state',JSON.stringify({a:{n:G.teams[0].name,c:G.teams[0].color},b:{n:G.teams[1].name,c:G.teams[1].color},phase,...(extra||{})}),{retain:true})}catch{}}
+function initBuzzClient(code){
+  ['lock','setup','game','results'].forEach(s=>$('#'+s)?.classList.add('hidden'));$('#topbar')?.classList.add('hidden');$('#reactions')?.classList.add('hidden');
+  const d=document.createElement('div');d.className='wrap';d.innerHTML=`<div class="card" style="padding:26px;text-align:center;max-width:520px;margin:26px auto">
+  <div style="font-size:3rem">🔔</div><h2 style="font-size:1.7rem;margin:6px 0">جرس الجوالات</h2>
+  <p style="color:var(--muted);font-weight:700">الغرفة <b style="color:#0f766e">${esc(code)}</b> · <span id="bcStat">جارٍ الاتصال…</span></p>
+  <input class="field" id="bcName" maxlength="18" placeholder="اسمك" style="margin:12px 0">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="bcTeams"><button class="btn btn-ghost" data-t="0" id="bcA">الفريق الأول</button><button class="btn btn-ghost" data-t="1" id="bcB">الفريق الثاني</button></div>
+  <button id="bcBuzz" class="buzz" style="--tc:#0d9488;width:100%;margin-top:18px" disabled><span class="bi">🔔</span>اضغط الجرس!<small id="bcHint">اختر فريقك أولًا وانتظر السؤال</small></button></div>`;
+  document.body.appendChild(d);
+  let team=null,st=null;const bz=d.querySelector('#bcBuzz'),hint=d.querySelector('#bcHint');
+  const upd=()=>{const ready=st&&st.phase==='buzz'&&team!==null;bz.disabled=!ready;hint.textContent=team===null?'اختر فريقك أولًا':!st?'بانتظار المضيف…':st.phase==='buzz'?'⚡ السؤال مفتوح — اضغط!':st.phase==='answer'?'ضغط '+(st.by||'')+' أولًا':'بانتظار السؤال التالي…'};
+  d.querySelectorAll('#bcTeams button').forEach(b=>b.onclick=()=>{team=+b.dataset.t;d.querySelectorAll('#bcTeams button').forEach(x=>x.classList.toggle('btn-gold',x===b));d.querySelectorAll('#bcTeams button').forEach(x=>x.classList.toggle('btn-ghost',x!==b));upd()});
+  pbLoad().then(()=>{const cl=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'tahadi-phone-'+Math.random().toString(36).slice(2,10),reconnectPeriod:3000});
+    cl.on('connect',()=>{d.querySelector('#bcStat').textContent='متصل ✔️';cl.subscribe('tahadi/buzz/'+code+'/state')});
+    cl.on('message',(tp,pl)=>{try{st=JSON.parse(pl.toString());d.querySelector('#bcA').textContent=st.a.n;d.querySelector('#bcB').textContent=st.b.n;upd()}catch{}});
+    bz.onpointerdown=e=>{e.preventDefault();if(team===null||!st||st.phase!=='buzz')return;cl.publish('tahadi/buzz/'+code+'/press',JSON.stringify({team,name:d.querySelector('#bcName').value.trim()||'لاعب'}));vib(120);hint.textContent='تم! بانتظار نتيجة المضيف…';bz.disabled=true};
+  }).catch(()=>{d.querySelector('#bcStat').textContent='تعذّر الاتصال — تحقق من الإنترنت'});
 }
 
 let confettiRun=0;
@@ -1814,6 +2058,9 @@ function confetti(color,count=220){
   const P=Array.from({length:count},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,w:6+Math.random()*8,h:8+Math.random()*10,vx:-2+Math.random()*4,vy:2+Math.random()*4,r:Math.random()*6,vr:-.2+Math.random()*.4,c:cols[Math.floor(Math.random()*cols.length)]}));
   let f=0;(function loop(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(++f<420&&run===confettiRun)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height)})();
 }
+/* وضع جرس الجوال: رابط ?buzz=CODE يفتح واجهة الجرس مباشرة دون رمز الدخول */
+const BUZZP=new URLSearchParams(location.search).get('buzz');
+if(BUZZP)initBuzzClient(BUZZP.toUpperCase());
 })();
 </script>
 </body>
