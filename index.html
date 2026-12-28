@@ -18,12 +18,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg1:#030d22; --bg2:#08275a; --bg3:#0d3c86;
-  --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.12); --line:rgba(255,255,255,.14);
-  --text:#f2f7ff; --muted:#a8c4ea; --gold:#ffc94a; --gold2:#ff9f1c;
-  --ok:#22d39a; --bad:#ff4d6d; --teal:#36e2d0;
+  color-scheme:light;
+  --bg1:#fdfcf9; --bg2:#f7f4ec; --bg3:#eef6f3;
+  --glass:#ffffff; --glass2:#f1f8f6; --line:#e0eae7;
+  --text:#10243e; --muted:#5b7186; --gold:#f59e0b; --gold2:#d97706;
+  --ok:#22d39a; --bad:#ff4d6d; --teal:#0d9488;
   --a:#ff5d8f; --b:#3fb5ff;
-  --r:22px; --shadow:0 20px 50px rgba(0,0,0,.45);
+  --r:22px; --shadow:0 12px 32px rgba(16,36,62,.08);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -506,6 +507,116 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
   .tile{min-height:56px;font-size:1.5rem}
   .board .colh{font-size:.78rem;min-height:70px;padding:8px 4px}
 }
+
+/* ============ الشكل الجديد 4.0 — الفاتح النظيف العصري ============ */
+body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,transparent 60%),
+  radial-gradient(800px 550px at -10% 108%,rgba(255,107,74,.12) 0%,transparent 55%),
+  radial-gradient(600px 400px at 55% 115%,rgba(245,158,11,.10) 0%,transparent 60%),
+  linear-gradient(165deg,#fdfcf9,#f7f4ec 55%,#eef6f3);background-attachment:fixed}
+.brand h1{background:linear-gradient(90deg,#0f766e,#10243e);-webkit-background-clip:text;background-clip:text}
+.lockbox h2{background:linear-gradient(90deg,#0f766e,#10243e);-webkit-background-clip:text;background-clip:text}
+.btn-gold,#unlockBtn{background:linear-gradient(135deg,#14b8a6,#0d9488);color:#fff;box-shadow:0 12px 28px rgba(13,148,136,.35)}
+.btn-gold:hover,#unlockBtn:hover{background:linear-gradient(135deg,#0d9488,#0f766e);box-shadow:0 14px 32px rgba(13,148,136,.45)}
+.btn-ghost{background:#fff;border-color:#dbe4ea;color:var(--text)}
+.btn-ghost:hover{background:#eef7f4}
+.iconbtn{background:#fff;border-color:#e3ebe8;color:var(--text);box-shadow:0 4px 14px rgba(16,36,62,.06)}
+.iconbtn:hover{background:#eef7f4}
+.field{background:#f8fafc;border-color:#dbe4ea;color:var(--text)}
+.field:focus{border-color:#0d9488;box-shadow:0 0 0 4px rgba(13,148,136,.16)}
+.err{color:#e11d48}
+.mode{background:#fff;border-color:#e3ebe8;box-shadow:0 6px 18px rgba(16,36,62,.05)}
+.mode .ico{background:#eef7f4}
+.mode.on{border-color:#0d9488;background:linear-gradient(135deg,#ecfdf8,#f7fbfa);box-shadow:0 0 0 4px rgba(13,148,136,.14)}
+.chip{background:#f4f8f7;border-color:#e0eae7;color:var(--text)}
+.seg{background:#eef4f2}
+.seg button.on{background:#0d9488;color:#fff}
+.switch{background:#cbd8d4}
+.sc{background:#fff;box-shadow:0 8px 22px rgba(16,36,62,.07)}
+.sc .pts{color:var(--text)}
+.progress{background:#e6efec}
+.pill.player{background:#eef4f2;border-color:#dbe4ea}
+.timer .bg{stroke:#e6efec}
+.timer .fg{stroke:#0d9488}
+.timer.warn .fg{stroke:var(--bad)}
+.ans{background:#f8fafc;border-color:#e0eae7;color:var(--text)}
+.ans .k{background:#e8f4f1;color:#0f766e}
+.ans:hover:not([disabled]){background:#fff;border-color:#0d9488}
+.ans.picked{border-color:#0d9488!important;background:#e6f7f2!important}
+.ans.right .k{background:var(--ok);color:#fff}
+.life{background:#fff;border-color:#e0eae7;color:var(--text)}
+.life:hover:not([disabled]){border-color:#0d9488;background:#eef7f4}
+.life.on{border-color:#0d9488;background:#e6f7f2}
+.tile{background:linear-gradient(160deg,#ffffff,#eef6f3);border-color:#dfe9e5;color:#d97706;box-shadow:inset 0 -4px 0 rgba(16,36,62,.06)}
+.tile:hover:not([disabled]){border-color:#0d9488;box-shadow:0 10px 24px rgba(13,148,136,.18)}
+.banner{background:rgba(247,244,236,.72)}
+.banner .inner{background:#fff;border-color:var(--tc);color:var(--text);box-shadow:0 24px 60px rgba(16,36,62,.18)}
+.banner p{color:var(--muted)}
+.modal{background:rgba(16,36,62,.45)}
+.foot{color:#7b8fa3;background:linear-gradient(transparent,rgba(247,244,236,.92))}
+.stats div{background:#f4f8f7}
+.mvp{background:linear-gradient(135deg,#fff7e6,#ffedbe);border-color:#f59e0b;color:#92400e}
+.rules section{background:#f8fafc}
+.rules li b{color:var(--text)}
+.emojis button{background:#f4f8f7}
+.emojis button:hover{background:#e6f7f2}
+.cbtn{background:#fff;border-color:#e0eae7;color:var(--text)}
+.cbtn:hover{background:#eef7f4;border-color:#0d9488}
+.cg-head{color:var(--text)}
+.cg-toggle:hover{color:#0f766e;border-color:#0d9488}
+.cats-sum b{color:var(--text)}
+.ccard{background:#fff;border-color:#e6eeeb}
+.ccard.on .ccn{color:var(--muted)}
+.ccard.on .cck{background:#0d9488;color:#fff;border-color:#0d9488}
+.clock{background:#f4f8f7}
+.clock.on{border-color:var(--pc);background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 22%,#fff),#f8fafc);box-shadow:0 0 30px color-mix(in srgb,var(--pc) 30%,transparent)}
+.clock .cbar{background:#e6efec}
+.clock.low .ct{color:#e11d48}
+.vsx{color:#0d9488;text-shadow:none}
+.floor{box-shadow:0 18px 44px rgba(16,36,62,.16)}
+.floor-rank>div{background:#f4f8f7}
+.fp-row{background:#f8fafc}
+.fp-team{background:#eef4f2;color:var(--text)}
+.fp-row .fp-cat{color-scheme:light}
+.fp-row .fp-cat option{background:#fff;color:var(--text)}
+.rung{background:#f4f8f7}
+.rung .ln{background:#e8f0ed}
+.rung.done{background:rgba(34,211,154,.18);color:#065f46}
+.rung.now{background:#0d9488;color:#fff;box-shadow:0 0 0 3px rgba(13,148,136,.35),0 8px 20px rgba(13,148,136,.35)}
+.rung.now .ln{background:#fff;color:#0f766e}
+.rung.now .tag{color:#d7f5ee}
+.rung.camp{border-color:#5ecabb}
+.rung.peak{background:linear-gradient(90deg,#fff7e6,#ffedbe)}
+.lad-top{background:linear-gradient(180deg,#e8f6f2,#f7fbfa)}
+.hex{background:linear-gradient(160deg,#dcf2ec,#bde7db);color:#0b3b34}
+.hex span{text-shadow:none}
+.hex:not(.own):hover{background:linear-gradient(160deg,#eafaf5,#a7ddcb)}
+.hex.sel{background:#0d9488;color:#fff}
+.hex.sel span{color:#fff}
+.lbig{background:#0d9488;color:#fff;box-shadow:0 8px 26px rgba(13,148,136,.4)}
+.lans{background:#f4f8f7;border-color:#c3d4cf}
+.lhint b{color:var(--text)}
+.reactions button{background:rgba(255,255,255,.9);border-color:#e3ebe8}
+.reactions button:hover{background:#e6f7f2}
+.tug{background:#e6efec}
+.tug span{filter:drop-shadow(0 0 4px #fff)}
+.qcard.golden{box-shadow:0 0 0 3px #f59e0b,0 0 50px rgba(245,158,11,.30);background-image:linear-gradient(120deg,rgba(245,158,11,.05),rgba(245,158,11,.13),rgba(245,158,11,.05))}
+.mult-badge{background:#f59e0b;color:#fff;box-shadow:0 6px 24px rgba(245,158,11,.5)}
+.count-num{text-shadow:none}
+.picker .shapes button{background:#f4f8f7}
+.picker .shapes button.on{border-color:#0d9488;background:#e6f7f2}
+.picker .tabs button{background:#f4f8f7;color:var(--text)}
+.picker .tabs button.on{background:#0d9488;color:#fff;border-color:#0d9488}
+.picker .emojis button.on{border-color:#0d9488;background:#e6f7f2}
+.picker .emojis button:hover{background:#eef7f4}
+.install-help .ib{background:#e8f4f1}
+.avatar-btn .edit{background:#0d9488;color:#fff}
+.ictxt{background:rgba(16,36,62,.08)}
+.logo-q{background:linear-gradient(160deg,#ccfbf1,#99f6e4);border-color:#fff;box-shadow:0 14px 36px rgba(13,148,136,.3)}
+.vol{accent-color:#0d9488}
+.pts.bump{color:#0d9488}
+.vs{color:#f59e0b;text-shadow:none}
+.final.win-a .ta,.final.win-b .tb{box-shadow:0 0 0 3px #f59e0b,0 0 40px rgba(245,158,11,.35)}
+.trophy{filter:drop-shadow(0 10px 26px rgba(245,158,11,.45))}
 </style>
 </head>
 <body oncontextmenu="return false">
@@ -614,7 +725,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 3.10</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 4.0</div>
 
 <script src="bank.js"></script>
 <script>
@@ -789,7 +900,7 @@ const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
 (()=>{const c=$('#stars'),x=c.getContext('2d');let W,H,S=[];
   const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight;S=Array.from({length:Math.min(140,W/8)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,s:Math.random()*.3+.05,a:Math.random()}))};
   rs();addEventListener('resize',rs);
-  (function f(){x.clearRect(0,0,W,H);for(const p of S){p.y-=p.s;p.a+=.02;if(p.y<0){p.y=H;p.x=Math.random()*W}x.globalAlpha=.35+Math.sin(p.a)*.3;x.fillStyle='#fff';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}requestAnimationFrame(f)})();
+  (function f(){x.clearRect(0,0,W,H);for(const p of S){p.y-=p.s;p.a+=.02;if(p.y<0){p.y=H;p.x=Math.random()*W}x.globalAlpha=.16+Math.sin(p.a)*.12;x.fillStyle='#0d9488';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}requestAnimationFrame(f)})();
 })();
 
 /* ========= فك التشفير ========= */
@@ -1287,7 +1398,7 @@ function finish(team,ok,msg){
   $('#lifelines').innerHTML='';renderBuzzers(false);$('#answers').classList.remove('locked');
   const last=G.num>=G.total;
   const right=Q.opts.find(o=>o.ok);
-  $('#feedback').innerHTML=`<div class="feedback ${ok?'ok':'no'}"><div>${esc(msg)}</div>${ok?'':`<div style="font-size:1rem;color:var(--muted)">الإجابة الصحيحة: <b style="color:#fff">${esc(right.v===undefined?right.text:(right.v?'صح':'خطأ'))}</b></div>`}<div class="row"><button class="btn btn-gold" id="nextBtn">${last?'🏆 عرض النتائج':(G.mode==='board'?'🎯 العودة إلى اللوحة':'التالي ⬅️')}</button></div><small style="color:var(--muted)">اضغط Enter للمتابعة</small></div>`;
+  $('#feedback').innerHTML=`<div class="feedback ${ok?'ok':'no'}"><div>${esc(msg)}</div>${ok?'':`<div style="font-size:1rem;color:var(--muted)">الإجابة الصحيحة: <b style="color:#0f766e">${esc(right.v===undefined?right.text:(right.v?'صح':'خطأ'))}</b></div>`}<div class="row"><button class="btn btn-gold" id="nextBtn">${last?'🏆 عرض النتائج':(G.mode==='board'?'🎯 العودة إلى اللوحة':'التالي ⬅️')}</button></div><small style="color:var(--muted)">اضغط Enter للمتابعة</small></div>`;
   $('#nextBtn').onclick=()=>{SFX.click();
     if(G.mode==='buzzer')G.teams.forEach(t=>t.turn++);else G.teams[G.cur].turn++;
     if(last)return endGame();
