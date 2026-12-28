@@ -768,7 +768,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.2.1</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.3</div>
 
 <script src="bank.js"></script>
 <script>
@@ -1961,23 +1961,46 @@ function shareResult({title,winner,score,sub}){
 function wrapTxt(x,t,cx,y,mw,lh){const words=String(t).split(' ');let line='',yy=y;for(const w of words){const test=line?line+' '+w:w;if(x.measureText(test).width>mw&&line){x.fillText(line,cx,yy);yy+=lh;line=w}else line=test}if(line)x.fillText(line,cx,yy)}
 
 /* ========= 5.1: أدوات المالك — دمج الأسئلة الإضافية في البنك المشفّر ========= */
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbwpjB-I96RL7aqkZbo9NBP8UiadBZTD9NgZGjWwGhEKGbNeRxnWl52eEwngopcAaI50/exec';
+async function buildBankJS(code,merged){
+  const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode(...u8.subarray(i,i+8192));return btoa(s)};
+  const enc=new TextEncoder(),ITER=210000,norm=c=>c.normalize('NFKC').toUpperCase().replace(/[\s\-_]/g,'');
+  const payloadJson=JSON.stringify({v:1,built:new Date().toISOString(),questions:merged});
+  const gz=await new Response(new Blob([payloadJson]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  const dataKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+  const rawKey=new Uint8Array(await crypto.subtle.exportKey('raw',dataKey));
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},dataKey,gz));
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const base=await crypto.subtle.importKey('raw',enc.encode(norm(code)),'PBKDF2',false,['deriveKey']);
+  const kek=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt']);
+  const kiv=crypto.getRandomValues(new Uint8Array(12));
+  const wrapped=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:kiv},kek,rawKey));
+  return '/* بنك أسئلة مشفّر — جميع الحقوق محفوظة. لا يُفتح إلا برمز دخول من المالك. */\nwindow.QUIZ_BANK='+JSON.stringify({v:1,it:ITER,keys:[{s:b64(salt),i:b64(kiv),k:b64(wrapped)}],iv:b64(iv),d:b64(data)})+';\n';
+}
+function downloadBankJS(out){
+  const blob=new Blob([out],{type:'text/javascript'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bank.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
 function ownerTools(){
   SFX.click();
   const m=document.createElement('div');m.className='modal';document.body.appendChild(m);
   m.innerHTML=`<div class="card" style="max-width:560px;width:100%"><h3 style="font-size:1.4rem;margin-bottom:8px">🛠️ أدوات المالك</h3>
-  <p style="color:var(--muted);font-weight:700;line-height:1.8">دمج الأسئلة الإضافية الجاهزة (48 سؤالًا في فئتين جديدتين: 🌴 الأحساء والخليج، 🪔 أمثال وألغاز شعبية) داخل بنك الأسئلة المشفّر.</p>
-  <p style="color:var(--muted);font-weight:700;line-height:1.8">أدخل رمز الدخول الخاص بك — يُستخدم محليًا في متصفحك فقط لإعادة تشفير البنك، ولا يُرسل إلى أي مكان. سيُبنى البنك الجديد بهذا الرمز وحده.</p>
+  <p style="color:var(--muted);font-weight:700;line-height:1.8">دمج أسئلة جديدة داخل بنك الأسئلة المشفّر. رمز الدخول يُستخدم محليًا في متصفحك فقط لإعادة التشفير ولا يُرسل إلى أي مكان.</p>
   <input class="field" id="ownCode" type="password" placeholder="رمز الدخول" autocomplete="off" style="margin:12px 0">
   <div id="ownStat" style="font-weight:800;min-height:1.6em"></div>
-  <div class="row" style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="btn btn-gold" id="ownGo">🔐 دمج وبناء البنك الجديد</button><button class="btn btn-ghost" id="ownClose">إغلاق</button></div></div>`;
+  <div class="row" style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="btn btn-gold" id="ownPull">📥 سحب أسئلة الانتظار ودمجها</button><button class="btn btn-ghost" id="ownGo">🔐 دمج الأسئلة الإضافية الجاهزة</button><button class="btn btn-ghost" id="ownClose">إغلاق</button></div></div>`;
   m.querySelector('#ownClose').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};
+  const savedCode=store.get('code','');if(savedCode)m.querySelector('#ownCode').value=savedCode;
+  const getCode=async st=>{
+    const code=m.querySelector('#ownCode').value.trim();
+    if(!code){st.textContent='أدخل الرمز أولًا';return null}
+    try{await unlock(code);return code}catch{st.textContent='❌ هذا الرمز لا يفتح بنكك الحالي — تأكد منه ثم حاول مجددًا';return null}
+  };
   m.querySelector('#ownGo').onclick=async()=>{
-    const code=m.querySelector('#ownCode').value.trim(),st=m.querySelector('#ownStat');
-    if(!code){st.textContent='أدخل الرمز أولًا';return}
-    const go=m.querySelector('#ownGo');go.disabled=true;
+    const st=m.querySelector('#ownStat'),go=m.querySelector('#ownGo');go.disabled=true;
     try{
       st.textContent='⏳ جارٍ التحقق من الرمز…';
-      try{await unlock(code)}catch{st.textContent='❌ هذا الرمز لا يفتح بنكك الحالي — تأكد منه ثم حاول مجددًا';go.disabled=false;return}
+      const code=await getCode(st);if(!code){go.disabled=false;return}
       st.textContent='⏳ جارٍ جلب الأسئلة الإضافية…';
       const r=await fetch('extra-questions.json',{cache:'no-store'});if(!r.ok)throw new Error('fetch');
       const extra=await r.json();
@@ -1985,25 +2008,42 @@ function ownerTools(){
       if(!fresh.length){st.textContent='✔️ الأسئلة الإضافية مدمجة أصلًا في بنكك الحالي';go.disabled=false;return}
       const merged=[...BANK,...fresh];
       st.textContent='⏳ جارٍ التشفير (قد يستغرق ثواني)…';
-      const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode(...u8.subarray(i,i+8192));return btoa(s)};
-      const enc=new TextEncoder(),ITER=210000,norm=c=>c.normalize('NFKC').toUpperCase().replace(/[\s\-_]/g,'');
-      const payloadJson=JSON.stringify({v:1,built:new Date().toISOString(),questions:merged});
-      const gz=await new Response(new Blob([payloadJson]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
-      const dataKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
-      const rawKey=new Uint8Array(await crypto.subtle.exportKey('raw',dataKey));
-      const iv=crypto.getRandomValues(new Uint8Array(12));
-      const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},dataKey,gz));
-      const salt=crypto.getRandomValues(new Uint8Array(16));
-      const base=await crypto.subtle.importKey('raw',enc.encode(norm(code)),'PBKDF2',false,['deriveKey']);
-      const kek=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt']);
-      const kiv=crypto.getRandomValues(new Uint8Array(12));
-      const wrapped=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:kiv},kek,rawKey));
-      const out='/* بنك أسئلة مشفّر — جميع الحقوق محفوظة. لا يُفتح إلا برمز دخول من المالك. */\nwindow.QUIZ_BANK='+JSON.stringify({v:1,it:ITER,keys:[{s:b64(salt),i:b64(kiv),k:b64(wrapped)}],iv:b64(iv),d:b64(data)})+';\n';
-      const blob=new Blob([out],{type:'text/javascript'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bank.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+      const out=await buildBankJS(code,merged);
+      downloadBankJS(out);
       BANK=merged;registerExtraCats();initSetup();
-      st.innerHTML='✔️ تم بناء bank.js الجديد ('+merged.length+' سؤال) ونُزّل إلى جهازك.<br>الخطوة الأخيرة: أرسل ملف <b>bank.js</b> إلى كريم في المحادثة ليرفعه إلى GitHub وتصبح الفئتان حيّتين للجميع.';
+      st.innerHTML='✔️ تم بناء bank.js الجديد ('+merged.length+' سؤال) ونُزّل إلى جهازك.<br>الخطوة الأخيرة: أرسل ملف <b>bank.js</b> إلى كريم في المحادثة ليرفعه إلى GitHub.';
       SFX.win();
     }catch(e){st.textContent='❌ تعذّرت العملية — تحقق من الإنترنت وحاول مجددًا';go.disabled=false}
+  };
+  m.querySelector('#ownPull').onclick=async()=>{
+    const st=m.querySelector('#ownStat'),btn=m.querySelector('#ownPull');btn.disabled=true;
+    try{
+      st.textContent='⏳ جارٍ التحقق من الرمز…';
+      const code=await getCode(st);if(!code){btn.disabled=false;return}
+      let token=store.get('scriptToken','');
+      if(!token){token=(prompt('أدخل رمز وصول سكربت الأسئلة (سيُحفظ على هذا الجهاز فقط):')||'').trim();if(!token){st.textContent='يلزم رمز وصول السكربت لإتمام السحب';btn.disabled=false;return}store.set('scriptToken',token)}
+      st.textContent='⏳ جارٍ جلب الأسئلة المعلّقة من قائمة الانتظار…';
+      const pr=await fetch(SCRIPT_URL+'?action=pending&token='+encodeURIComponent(token),{cache:'no-store'});
+      const pj=await pr.json();
+      if(!pj.ok)throw new Error('pending');
+      const pend=pj.questions||[];
+      if(!pend.length){st.textContent='✔️ لا توجد أسئلة معلّقة في قائمة الانتظار حاليًا';btn.disabled=false;return}
+      const ids=new Set(BANK.map(q=>q.id)),texts=new Set(BANK.map(q=>q.q.trim()));
+      const fresh=pend.filter(q=>q&&q.id&&!ids.has(q.id)&&!texts.has(String(q.q||'').trim())&&((q.t==='mc'&&Array.isArray(q.o)&&q.o.length>=2)||(q.t==='tf'&&typeof q.a==='boolean')));
+      if(!fresh.length){st.textContent='✔️ كل الأسئلة المعلّقة موجودة أصلًا في بنكك الحالي';btn.disabled=false;return}
+      const merged=[...BANK,...fresh];
+      st.textContent='⏳ وُجد '+fresh.length+' سؤال جديد — جارٍ الدمج والتشفير…';
+      const out=await buildBankJS(code,merged);
+      st.textContent='⏳ جارٍ إرسال البنك المشفّر الجديد إلى مخزن السكربت…';
+      const br=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:token,action:'bank',bank:out})});
+      const bj=await br.json();
+      if(!bj.ok)throw new Error('bank');
+      const ar=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:token,action:'ack',ids:fresh.map(q=>q.id)})});
+      const aj=await ar.json();
+      BANK=merged;registerExtraCats();initSetup();
+      st.innerHTML='✔️ دُمج '+fresh.length+' سؤال جديد وأصبح البنك '+merged.length+' سؤالًا، وحُفظ البنك المشفّر في مخزن السكربت'+(aj&&aj.ok?' وعُلّمت الأسئلة كمدمجة':'')+'.<br>كريم سيجلبه الآن ويرفعه إلى GitHub — لا شيء عليك.';
+      SFX.win();
+    }catch(e){st.textContent='❌ تعذّرت العملية — تحقق من الإنترنت ورمز وصول السكربت ثم حاول مجددًا';btn.disabled=false}
   };
 }
 
