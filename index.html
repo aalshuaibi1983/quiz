@@ -766,7 +766,7 @@ body{background:radial-gradient(900px 600px at 88% -10%,rgba(20,184,166,.16) 0%,
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.0</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 5.0.1</div>
 
 <script src="bank.js"></script>
 <script>
@@ -984,7 +984,7 @@ const musicIcon=()=>{$('#btnMusic').style.opacity=musicOn?1:.4};musicIcon();
 $('#btnMusic').onclick=()=>{musicOn=!musicOn;store.set('music',musicOn);musicIcon();if(musicOn&&G&&!$('#game').classList.contains('hidden'))Music.start();else Music.stop()};
 $('#btnFull').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
 $('#btnLogout').onclick=()=>confirmBox('تسجيل الخروج','سيُطلب رمز الدخول مرة أخرى على هذا الجهاز.','خروج',()=>{store.del('code');location.reload()});
-$('#btnHome').onclick=()=>confirmBox('إنهاء المباراة؟','سيتم عرض النتيجة الحالية.','إنهاء',()=>G&&G.mode==='floor'?floorEnd():G&&G.mode==='climb'?climbEnd():G&&G.mode==='letters'?lettersEnd():endGame());
+$('#btnHome').onclick=()=>confirmBox('إنهاء المباراة؟','سيتم عرض النتيجة الحالية.','إنهاء',()=>{if(SO&&!$('#soloView').classList.contains('hidden'))return soloEnd();if(TOUR&&!$('#tourneyView').classList.contains('hidden')){TOUR=null;initSetup();show('setup');return}return G&&G.mode==='floor'?floorEnd():G&&G.mode==='climb'?climbEnd():G&&G.mode==='letters'?lettersEnd():endGame()});
 
 function confirmBox(title,msg,okText,onOk){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="row"><button class="btn btn-gold">${esc(okText)}</button><button class="btn btn-ghost">إلغاء</button></div></div>`;document.body.appendChild(m);const [a,b]=m.querySelectorAll('button');a.onclick=()=>{m.remove();onOk()};b.onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()}}
 
@@ -1944,6 +1944,7 @@ function soloNext(){
   $$('#soloView .ans').forEach(b=>b.onclick=()=>soloChoose(+b.dataset.i));
   if(S.timer){SO.tleft=S.timer;const el=$('#soloTimer');soloInt=setInterval(()=>{SO.tleft=Math.max(0,SO.tleft-.1);el.textContent='⏱️ '+Math.ceil(SO.tleft);el.style.color=SO.tleft<=5?'#e11d48':'';if(SO.tleft<=0){soloStopTimer();soloTimeout()}},100)}
 }
+function soloRefreshHead(){const p=$$('#scorebar .pts');if(p[0])p[0].textContent=SO.score;if(p[1])p[1].textContent=SO.streak;const lv=$('#scorebar .sc .lives');if(lv&&lv.textContent.includes('الأفضل'))lv.textContent='الأفضل: '+SO.best}
 function soloChoose(i){
   if(!SO||SO.lock)return;SO.lock=true;soloStopTimer();
   const q=SO.qs[SO.i],o=SO.opts[i],btn=$(`#soloView .ans[data-i="${i}"]`);
@@ -1952,10 +1953,11 @@ function soloChoose(i){
     $('#soloFb').innerHTML=`<div class="feedback ok"><div>🎉 إجابة صحيحة! +${pts}${bonus?' (تشمل 🔥 مكافأة سلسلة +50)':''}</div><div class="row"><button class="btn btn-gold" id="soloNext">${SO.i+1>=SO.qs.length?'🏆 النتيجة':'التالي ⬅️'}</button></div></div>`;
   }else{btn.classList.add('wrong');SFX.bad();flash('rgba(255,77,109,.5)');SO.streak=0;SO.wrong++;SO.opts.forEach((oo,k)=>{if(oo.ok)$(`#soloView .ans[data-i="${k}"]`).classList.add('right')});
     $('#soloFb').innerHTML=`<div class="feedback no"><div>❌ إجابة خاطئة — الصحيحة مظللة بالأخضر</div><div class="row"><button class="btn btn-gold" id="soloNext">${SO.i+1>=SO.qs.length?'🏆 النتيجة':'التالي ⬅️'}</button></div></div>`}
+  soloRefreshHead();
   $('#soloNext').onclick=()=>{SFX.click();SO.i++;soloNext()};
 }
 function soloTimeout(){
-  if(!SO||SO.lock)return;SO.lock=true;SFX.timeup();SO.streak=0;SO.wrong++;
+  if(!SO||SO.lock)return;SO.lock=true;SFX.timeup();SO.streak=0;SO.wrong++;soloRefreshHead();
   $$('#soloView .ans').forEach(b=>b.disabled=true);SO.opts.forEach((oo,k)=>{if(oo.ok)$(`#soloView .ans[data-i="${k}"]`).classList.add('right')});
   $('#soloFb').innerHTML=`<div class="feedback no"><div>⌛ انتهى الوقت! الصحيحة مظللة بالأخضر</div><div class="row"><button class="btn btn-gold" id="soloNext">${SO.i+1>=SO.qs.length?'🏆 النتيجة':'التالي ⬅️'}</button></div></div>`;
   $('#soloNext').onclick=()=>{SFX.click();SO.i++;soloNext()};
