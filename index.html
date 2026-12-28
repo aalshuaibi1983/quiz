@@ -37,7 +37,7 @@ body{
 }
 input,textarea{-webkit-user-select:text;user-select:text}
 #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
-.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 16px 70px}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 16px 110px}
 h1,h2,h3,.display{font-family:'Lalezar','Tajawal',sans-serif;font-weight:400;letter-spacing:.2px}
 button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .hidden{display:none!important}
@@ -235,7 +235,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .mvp{display:inline-flex;gap:10px;align-items:center;padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.06));border:1.5px solid #fff;font-weight:800;font-size:1.15rem;margin-bottom:18px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 
-.foot{position:fixed;bottom:0;inset-inline:0;z-index:2;text-align:center;padding:8px;font-size:.75rem;color:rgba(168,196,234,.75);background:linear-gradient(transparent,rgba(3,13,34,.75))}
+.foot{position:fixed;bottom:0;inset-inline:0;z-index:2;text-align:center;padding:8px;font-size:.75rem;color:rgba(168,196,234,.75);background:linear-gradient(transparent,rgba(3,13,34,.75));pointer-events:none}
 .modal{position:fixed;inset:0;z-index:70;background:rgba(3,13,34,.7);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
 .modal .card{max-width:420px;width:100%;text-align:center}
 .modal h3{font-size:1.7rem;margin-bottom:8px}
@@ -614,7 +614,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
   <section id="results" class="screen hidden"></section>
 </div>
 <div class="reactions hidden" id="reactions" title="تفاعل الجمهور"><button>👏</button><button>😂</button><button>😮</button><button>🔥</button><button>💔</button></div>
-<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 3.9</div>
+<div class="foot">© تحدّي العقول — جميع الحقوق محفوظة لمالك البوابة. النسخ وإعادة النشر ممنوعان. · الإصدار 3.10</div>
 
 <script src="bank.js"></script>
 <script>
@@ -1216,7 +1216,7 @@ function choose(i){
   const btn=$(`#answers .ans[data-i="${i}"]`);
   $$('#answers .ans').forEach(b=>b.disabled=true);$('#lifelines').innerHTML='';
   btn.classList.add('picked');SFX.lock();SFX.suspense();
-  setTimeout(()=>{btn.classList.remove('picked');Q.busy=false;resolve(i)},1000);
+  setTimeout(()=>{if(!Q)return;btn.classList.remove('picked');Q.busy=false;resolve(i)},1000);
 }
 function resolve(i){
   const team=Q.stealing?1-G.cur:G.cur,t=G.teams[team],o=Q.opts[i];
@@ -1276,7 +1276,7 @@ function offerSteal(msg){
     $('#turnbar').innerHTML=`<span class="pill" style="--tc:${other.color}">🦅 سرقة: ${ic(other.icon)} ${esc(other.name)}</span><span class="pill player">يتشاور الفريق بالكامل</span>`;
     $$('#answers .ans').forEach((b,i)=>{if(!Q.disabled.has(i))b.disabled=false});
     $$('.sc').forEach((s,i)=>s.classList.toggle('turn',i===1-G.cur));
-    Q.t0=Date.now();startTimer(S.timer?Math.min(15,S.timer):0);
+    Q.t0=Date.now();startTimer(S.timer?Math.min(15,S.timer):15);
   };
   $('#skipSteal').onclick=()=>{SFX.aww();revealRight();finish(G.cur,false,'الإجابة الصحيحة موضحة باللون الأخضر')};
 }
@@ -1351,9 +1351,9 @@ function floorSpin(){
   const cand=F.cells.filter(x=>FP(x.owner).alive);const final=cand[Math.floor(Math.random()*cand.length)];
   let k=0;const steps=16+Math.floor(Math.random()*6);
   renderFloor({hint:'🎲 اختيار المتحدي...'});
-  (function tick(){const x=k<steps?cand[Math.floor(Math.random()*cand.length)]:final;
+  (function tick(){if(F.over)return;const x=k<steps?cand[Math.floor(Math.random()*cand.length)]:final;
     $$('#floorView .fcell').forEach(b=>b.classList.toggle('spin',+b.dataset.i===x.i));SFX.tock();
-    if(k++<steps)setTimeout(tick,60+k*9);else setTimeout(()=>{SFX.go();floorChoose(final.owner)},350)})();
+    if(k++<steps)setTimeout(tick,60+k*9);else setTimeout(()=>{if(F.over)return;SFX.go();floorChoose(final.owner)},350)})();
 }
 function floorChoose(pid){
   const p=FP(pid),targets=floorTargets(pid);
@@ -1417,7 +1417,7 @@ document.addEventListener('keydown',e=>{if(!D||D.over||!G||G.mode!=='floor'||doc
   if(e.key in map){e.preventDefault();duelAns(map[e.key])}else if(e.key===' '||e.key.toLowerCase()==='p'){e.preventDefault();duelPass()}});
 function floorEnd(){
   clearInterval(floorInt);if(D)D.over=true;D=null;Music.stop();
-  const F=G.floor;floorScore();
+  const F=G.floor;F.over=true;floorScore();
   const rank=[...F.P].sort((x,y)=>(y.alive-x.alive)||(y.out-x.out));const champ=rank[0];
   const owned=id=>F.cells.filter(x=>x.owner===id).length;
   const [A,B]=G.teams,win=!S.floorTeams?-2:A.score===B.score?-1:(A.score>B.score?0:1);
@@ -1474,7 +1474,7 @@ function climbPick(){
   const [q]=takeFresh(byD,1);G.climb.used.add(q.id);markUsed(q);return q;
 }
 function climbQ(q){
-  q=q||climbPick();C.q=q;C.opts=shuffle(q.o.map((o,i)=>({text:o,ok:i===0})));C.busy=false;C.dis=new Set();
+  q=q||climbPick();C.q=q;C.opts=shuffle(q.o.map((o,i)=>({text:o,ok:i===0})));C.busy=false;C.canQuit=false;C.shield=false;C.dis=new Set();
   $('#ladder').innerHTML=ladderHTML();
   const ct=CATS[q.c];$('#cCat').textContent=`${ct.e} ${ct.n}`;$('#cCat').style.setProperty('--cc',ct.c);
   $('#cLvl').innerHTML=`المستوى ${C.level+1} · ${LADDER[C.level]}`;
@@ -1482,7 +1482,7 @@ function climbQ(q){
   $('#cAns').innerHTML=C.opts.map((o,i)=>`<button class="ans" style="animation-delay:${150+i*80}ms" data-i="${i}"><span class="k">${LETTERS[i]}</span><span>${esc(o.text)}</span></button>`).join('');
   $$('#cAns .ans').forEach(b=>b.onclick=()=>climbAns(+b.dataset.i));
   climbLife();$('#cFb').innerHTML='';SFX.reveal();
-  climbTimer(S.timer||(C.level<8?30:45));
+  if(S.timer){$('#cTimer').style.visibility='visible';climbTimer(S.timer)}else{stopClimbTimer();$('#cTimer').style.visibility='hidden'}
 }
 function climbLife(){
   const L=C.life;
@@ -1516,7 +1516,7 @@ function climbAns(i){
       if(C.level===12)return climbDone(true);
       const camp=CAMPS.includes(C.level);if(camp)setTimeout(()=>{SFX.streak();overlayMini('⛺ وصلت إلى مخيم آمن! نقاطك '+LADDER[C.level-1]+' مضمونة')},600);
       setTimeout(()=>SFX.cheer(),300);
-      $('#cFb').innerHTML=`<div class="feedback ok"><div>🎉 إجابة صحيحة! رصيدك الآن ${LADDER[C.level-1]} نقطة</div><div class="row"><button class="btn btn-gold" id="cNext">⬆️ اصعد إلى المستوى ${C.level+1} (${LADDER[C.level]})</button><button class="btn btn-ghost" id="cStop">🏳️ أكتفي بـ ${LADDER[C.level-1]}</button></div></div>`;
+      C.canQuit=true;$('#cFb').innerHTML=`<div class="feedback ok"><div>🎉 إجابة صحيحة! رصيدك الآن ${LADDER[C.level-1]} نقطة</div><div class="row"><button class="btn btn-gold" id="cNext">⬆️ اصعد إلى المستوى ${C.level+1} (${LADDER[C.level]})</button><button class="btn btn-ghost" id="cStop">🏳️ أكتفي بـ ${LADDER[C.level-1]}</button></div></div>`;
       $('#cNext').onclick=()=>{SFX.whoosh();climbQ()};$('#cStop').onclick=climbQuit;$('#cNext').focus({preventScroll:true});
     }else{
       b.classList.add('wrong');SFX.bad();flash('rgba(255,77,109,.5)');vib([90,60,90]);C.dis.add(i);
@@ -1530,7 +1530,7 @@ function climbFall(msg){
   C.opts.forEach((o,k)=>{if(o.ok)$(`#cAns .ans[data-i="${k}"]`)?.classList.add('right')});$$('#cAns .ans').forEach(x=>x.disabled=true);
   C.p.score=keep;setTimeout(()=>SFX.aww(),300);climbDone(false,`${msg} ${camp?`تعود إلى المخيم الآمن وتحتفظ بـ ${keep} نقطة`:'تعود إلى نقطة البداية'}`);
 }
-function climbQuit(){if(!C||C.over||C.busy)return;stopClimbTimer();C.p.score=C.level?LADDER[C.level-1]:0;SFX.click();climbDone(false,`🏳️ انسحبت بأمان واحتفظت بـ ${C.p.score} نقطة`,true)}
+function climbQuit(){if(!C||C.over||(C.busy&&!C.canQuit))return;stopClimbTimer();C.p.score=C.level?LADDER[C.level-1]:0;SFX.click();climbDone(false,`🏳️ انسحبت بأمان واحتفظت بـ ${C.p.score} نقطة`,true)}
 function climbDone(summit,msg){
   C.over=true;stopClimbTimer();C.p.status='done';climbScore();$('#cLife').innerHTML='';$('#ladder').innerHTML=ladderHTML();
   const P=G.climb.P,i=G.climb.idx,last=i>=P.length-1;

@@ -1,5 +1,5 @@
 // تحدّي العقول — عامل الخدمة: يجعل اللعبة تعمل دون اتصال بعد أول فتح
-const VERSION = 'v3000-9';
+const VERSION = 'v3000-10';
 const CORE = ['./', './index.html', './bank.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 self.addEventListener('install', e => {
@@ -22,5 +22,5 @@ self.addEventListener('fetch', e => {
   e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
     return res;
-  }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
+  }).catch(() => caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
 });
